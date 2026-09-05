@@ -21,7 +21,7 @@ export default function Home() {
             <h1 className="text-4xl md:text-5xl font-bold text-gray-800 tracking-tight leading-none mb-2 opacity-90 flex items-center gap-3">
               <span className="font-[family-name:var(--font-almendra)]">Spyder</span>
               <Image 
-                src="/logo.png" 
+                src="/image.png" 
                 alt="Spyder Logo" 
                 width={50} 
                 height={50} 
