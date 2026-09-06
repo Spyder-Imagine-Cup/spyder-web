@@ -25,11 +25,12 @@ export default function AlertFeed({ alerts }: AlertFeedProps) {
                      <button
                         key={type}
                         onClick={() => setFilter(type)}
-                        className={`px-4 py-1.5 rounded-md text-xs font-bold capitalize transition-all ${
-                            filter === type 
-                            ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' 
-                            : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-                        }`}
+                        className={`px-4 py-2 rounded-md text-base font-semibold capitalize transition-all ${
+  filter === type 
+    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' 
+    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+}`}
+
                      >
                          {type}
                      </button>
@@ -47,7 +48,7 @@ export default function AlertFeed({ alerts }: AlertFeedProps) {
          </div>
 
          {/* Feed */}
-         <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+         <div className="flex-1 overflow-y-auto no-scrollbar space-y-4 pr-2">
              {filteredAlerts.length > 0 ? (
                  filteredAlerts.map((alert) => (
                      <AlertCard key={alert.id} alert={alert} />

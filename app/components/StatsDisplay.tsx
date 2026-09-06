@@ -197,7 +197,7 @@ function StatCard({
   );
 
   const infoContentView = (
-    <div className="bg-gray-alpha-100 p-4 md:p-6 w-full h-full overflow-y-auto flex flex-col gap-y-2">
+    <div className="bg-gray-alpha-100 p-4 md:p-6 w-full h-full overflow-y-auto no-scrollbar flex flex-col gap-y-2">
       {href ? (
         <a
           href={href}

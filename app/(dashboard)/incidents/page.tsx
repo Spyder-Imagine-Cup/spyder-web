@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { mockIncidentData } from "./data";
-import IncidentHeader from "./components/IncidentHeader";
+import { incidentScenarios } from "./data";
 import AttackTimeline from "./components/AttackTimeline";
 import { Light as SyntaxHighlighter } from 'react-syntax-highlighter';
 import js from 'react-syntax-highlighter/dist/esm/languages/hljs/javascript';
@@ -14,14 +13,15 @@ import { motion, AnimatePresence } from "framer-motion";
 SyntaxHighlighter.registerLanguage('javascript', js);
 
 export default function IncidentsPage() {
+  const [activeScenario, setActiveScenario] = useState(incidentScenarios[0]);
   const [activeStep, setActiveStep] = useState(0);
   const { theme } = useTheme();
   
   // Auto-play animation on load
-  useEffect(() => {
+ useEffect(() => {
     let step = 0;
     const interval = setInterval(() => {
-        if (step < mockIncidentData.timeline.length - 1) {
+        if (step < activeScenario.timeline.length - 1) {
             step++;
             setActiveStep(step);
         } else {
@@ -29,22 +29,80 @@ export default function IncidentsPage() {
         }
     }, 1500); // 1.5s per hop for dramatic effect
     return () => clearInterval(interval);
-  }, []);
+  }, [activeScenario]);
+  
+  const currentNode = activeScenario.timeline[activeStep];
+  const isCodeNode = currentNode?.type === 'code' && currentNode.codeContext;
 
-  const currentNode = mockIncidentData.timeline[activeStep];
-  const isCodeNode = currentNode.type === 'code' && currentNode.codeContext;
 
   return (
     <div className="flex flex-col h-full bg-slate-50 dark:bg-slate-950 font-[family-name:var(--font-sans)] overflow-hidden">
         
-        {/* Top: Header */}
-        <IncidentHeader incident={mockIncidentData} />
+        {/* Top Bar: Selector & Header */}
+        <div className="shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+            <div className="px-6 py-4 flex items-center justify-between">
+                <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    Incident Response
+                    <span className="text-xs font-normal text-slate-400 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-full">Live Replay</span>
+                </h1>                 
+                <div className="flex items-center gap-3">
+                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Scenario:</span>
+                     <div className="relative">
+            <select className="appearance-none bg-slate-100 dark:bg-slate-800 border-none text-sm font-bold text-slate-700 dark:text-slate-200 py-1.5 pl-3 pr-8 rounded-lg cursor-pointer focus:ring-2 focus:ring-blue-500" value={activeScenario.id}
+             onChange={(e) => {
+                                const scenario = incidentScenarios.find(s => s.id === e.target.value);
+                                if (scenario) {
+                                    setActiveScenario(scenario);
+                                    setActiveStep(0); // Reset step on change
+                                }
+                            }}
+                         >
+                             {incidentScenarios.map(s => (
+                                 <option key={s.id} value={s.id}>{s.type} ({s.id})</option>
+                             ))}
+             </select>
+                         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+                            <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                        </div>
+                     </div>
+                 </div>
+            </div>
+            
+            {/* Reuse Header layout but pass activeScenario */}
+            <div className="px-6 pb-6">
+                 <div className="flex items-start justify-between">
+                     <div>
+                         <div className="flex items-center gap-3 mb-2">
+                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${
+                                 activeScenario.severity === 'Critical' ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-900/50' : 
+                                 activeScenario.severity === 'High' ? 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-900/50' :
+                                 'bg-blue-50 text-blue-700 border-blue-200'
+                             }`}>
+                                 {activeScenario.severity} Severity
+
+                             </span>
+                             <span className="text-sm font-mono text-slate-500">{activeScenario.id}</span>
+                         </div>
+                         <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">
+                             {activeScenario.type}
+                         </h2>
+                         <p className="text-sm text-slate-500 max-w-2xl">
+                             {activeScenario.description}
+                         </p>
+                     </div>
+                     <div className="text-right">
+                         <div className="text-[10px] font-bold text-slate-400 uppercase mb-1">Time Detected</div>
+                         <div className="font-mono text-sm text-slate-700 dark:text-slate-300">{activeScenario.time_detected}</div>
+                     </div>
+                 </div>
+            </div>
+        </div>
 
         {/* Middle: Interactive Timeline */}
         <div className="shrink-0 p-6">
             <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Attack Path Reconstruction</h3>
             <AttackTimeline 
-                nodes={mockIncidentData.timeline} 
+                nodes={activeScenario.timeline} 
                 activeStep={activeStep} 
                 onStepClick={setActiveStep} 
             />
@@ -54,14 +112,14 @@ export default function IncidentsPage() {
         <div className="flex-1 flex min-h-0 border-t border-slate-200 dark:border-slate-800">
             
             {/* Left: AI Context Panel */}
-            <div className="w-1/3 min-w-[400px] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-6 overflow-y-auto">
+            <div className="w-1/3 min-w-[400px] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-6 overflow-y-auto no-scrollbar">
                 <div className="flex items-center gap-2 mb-4 text-purple-600 dark:text-purple-400 font-bold uppercase tracking-wide text-sm">
                     <BrainCircuit size={18} />
                     AI Root Cause Analysis
                 </div>
                 
                 <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-lg mb-6">
-                    {mockIncidentData.ai_analysis}
+                    {activeScenario.ai_analysis}
                 </p>
 
                 {/* Micro-Improvements: Impact & Context */}

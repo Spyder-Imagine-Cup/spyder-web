@@ -34,7 +34,7 @@ export default function ImpactFeed({ cards }: ImpactFeedProps) {
         </div>
 
         {/* Feed */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/50 dark:bg-slate-950/30">
+        <div className="flex-1 p-4 overflow-y-auto no-scrollbar space-y-3 bg-slate-50/50 dark:bg-slate-950/30">
             <AnimatePresence mode='popLayout'>
                 {cards.map((card) => (
                     <motion.div

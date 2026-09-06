@@ -2,13 +2,14 @@
 
 import { alerts } from "./data";
 import AlertFeed from "./components/AlertFeed";
+import AlertStatsPanel from "./components/AlertStatsPanel";
 import { Bell } from "lucide-react";
 
 export default function Notifications() {
   const criticalCount = alerts.filter(a => a.severity === 'critical' && a.status === 'active').length;
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 dark:bg-slate-950 font-[family-name:var(--font-sans)] overflow-hidden">
+    <div className="flex flex-col h-full w-full bg-slate-50 dark:bg-slate-950 font-[family-name:var(--font-sans)] overflow-hidden">
         {/* Header */}
         <div className="h-16 px-6 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0 z-20">
              <div>
@@ -33,10 +34,13 @@ export default function Notifications() {
         </div>
 
         {/* Main Workspace */}
-        <div className="flex-1 p-6 relative overflow-hidden bg-slate-100 dark:bg-black/20">
-            <div className="max-w-5xl mx-auto h-full">
-                <AlertFeed alerts={alerts} />
+        <div className="flex-1 flex overflow-hidden bg-slate-100 dark:bg-black/20">
+            <div className="flex-1 relative overflow-y-auto no-scrollbar p-6">
+                <div className="max-w-4xl mx-auto h-full">
+                    <AlertFeed alerts={alerts} />
+                </div>
             </div>
+            <AlertStatsPanel alerts={alerts} />
         </div>
     </div>
   );

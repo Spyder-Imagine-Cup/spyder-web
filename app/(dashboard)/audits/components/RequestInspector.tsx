@@ -75,7 +75,7 @@ export default function RequestInspector({ url, response, onSend, isSending }: R
              </div>
 
              {/* Response Area */}
-             <div className="flex-1 p-4 bg-black overflow-auto">
+             <div className="flex-1 p-4 bg-black overflow-auto no-scrollbar">
                  <label className="text-[10px] text-slate-500 uppercase tracking-wider mb-2 block">Response Output</label>
                  
                  {response ? (

@@ -28,7 +28,7 @@ export default function AICopilot({ suggestions, onTest }: AICopilotProps) {
              <span className="text-[10px] bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded-full font-bold uppercase">Advisory Only</span>
          </div>
 
-         <div className="flex-1 overflow-y-auto p-3 space-y-3">
+         <div className="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3">
              <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg text-xs text-slate-600 dark:text-slate-400 italic">
                  "I've analyzed the endpoint patterns. Based on the <code>/metadata</code> path, I recommend testing for cloud instance credential exposure."
              </div>

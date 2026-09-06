@@ -2,18 +2,18 @@
 import React, { useState } from "react";
 import { Sidebar, SidebarBody, SidebarLink } from "../components/ui/sidebar";
 import {
-  IconArrowLeft,
-  IconBrandTabler,
-  IconSettings,
-  IconUserBolt,
-  IconBell,
-  IconWorld,
-  IconBug,
-  IconAlertTriangle,
-  IconCode,
-  IconShieldLock,
-  IconClipboardCheck,
-} from "@tabler/icons-react";
+  ArrowLeft,
+  SquaresFour,
+  Gear,
+  User,
+  Bell,
+  Globe,
+  Bug,
+  Warning,
+  Code,
+  ShieldCheck,
+  ClipboardText,
+} from "@phosphor-icons/react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { cn } from "../lib/utils";
@@ -25,28 +25,28 @@ const NavigationRail = () => {
     // However, replace_file_content requires context.
     // I will target the imports first to add the new icons.
     return (
-    <div className="h-full w-14 md:w-16 bg-neutral-900 border-r border-neutral-800 flex flex-col items-center py-4 justify-between z-50 flex-shrink-0">
+    <div className="h-full w-14 md:w-16 bg-slate-900 border-r border-slate-800 flex flex-col items-center py-4 justify-between z-50 flex-shrink-0">
       <div className="flex flex-col items-center gap-4">
         <Link href="/home" className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
            DM
         </Link>
-        <div className="h-px w-8 bg-neutral-700" />
+        <div className="h-px w-8 bg-slate-700" />
       </div>
 
-       <div className="flex flex-col items-center gap-4 text-neutral-400">
-         <Link href="/notifications" className="p-2 hover:bg-neutral-800 rounded-lg transition-colors group relative">
-             <IconBell className="h-5 w-5 group-hover:text-white" />
+       <div className="flex flex-col items-center gap-4 text-slate-400">
+         <Link href="/notifications" className="p-2 hover:bg-slate-800 rounded-lg transition-colors group relative">
+             <Bell className="h-5 w-5 group-hover:text-white" weight="duotone" />
          </Link>
-         <Link href="/settings" className="p-2 hover:bg-neutral-800 rounded-lg transition-colors group">
-             <IconSettings className="h-5 w-5 group-hover:text-white" />
+         <Link href="/settings" className="p-2 hover:bg-slate-800 rounded-lg transition-colors group">
+             <Gear className="h-5 w-5 group-hover:text-white" weight="duotone" />
          </Link>
-         <Link href="/profile" className="p-2 hover:bg-neutral-800 rounded-lg transition-colors group">
-             <div className="h-6 w-6 rounded-full bg-neutral-700 overflow-hidden border border-neutral-600">
-                <IconUserBolt className="h-full w-full p-0.5" />
+         <Link href="/profile" className="p-2 hover:bg-slate-800 rounded-lg transition-colors group">
+             <div className="h-6 w-6 rounded-full bg-slate-700 overflow-hidden border border-slate-600 flex items-center justify-center">
+                <User className="h-4 w-4 text-slate-300" weight="duotone" />
              </div>
          </Link>
-         <Link href="/" className="p-2 hover:bg-neutral-800 rounded-lg transition-colors group mt-2">
-             <IconArrowLeft className="h-5 w-5 group-hover:text-red-400" />
+         <Link href="/" className="p-2 hover:bg-slate-800 rounded-lg transition-colors group mt-2">
+             <ArrowLeft className="h-5 w-5 group-hover:text-red-400" weight="bold" />
          </Link>
        </div>
     </div>
@@ -62,14 +62,14 @@ export default function DashboardLayout({
   return (
     <div
       className={cn(
-        "flex flex-col md:flex-row bg-gray-100 dark:bg-neutral-800 w-full flex-1 mx-auto border border-neutral-200 dark:border-neutral-700 overflow-hidden",
+        "flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900 w-full flex-1 mx-auto border border-slate-200 dark:border-slate-800 overflow-hidden",
         "h-screen" 
       )}
     >
       <NavigationRail />
       <Sidebar open={open} setOpen={setOpen}>
-        <SidebarBody className="justify-between gap-10 bg-neutral-50 dark:bg-neutral-900 border-r dark:border-neutral-800">
-          <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
+        <SidebarBody className="justify-between gap-10 bg-slate-50 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800">
+          <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto no-scrollbar">
             {open ? <Logo /> : <LogoIcon />}
             <div className="mt-8 flex flex-col gap-2">
               <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider px-2 mb-2">
@@ -80,7 +80,7 @@ export default function DashboardLayout({
                   label: "Overview",
                   href: "/home",
                   icon: (
-                    <IconBrandTabler className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+                    <SquaresFour className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" weight="duotone" />
                   ),
                 }}
               />
@@ -89,7 +89,7 @@ export default function DashboardLayout({
                   label: "Attack Surface",
                   href: "/attack-surface",
                   icon: (
-                    <IconWorld className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+                    <Globe className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" weight="duotone" />
                   ),
                 }}
               />
@@ -98,7 +98,7 @@ export default function DashboardLayout({
                   label: "Vulnerabilities",
                   href: "/vulnerabilities",
                   icon: (
-                    <IconBug className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+                    <Bug className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" weight="duotone" />
                   ),
                 }}
               />
@@ -107,7 +107,7 @@ export default function DashboardLayout({
                   label: "Incidents",
                   href: "/incidents",
                   icon: (
-                    <IconAlertTriangle className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+                    <Warning className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" weight="duotone" />
                   ),
                 }}
               />
@@ -116,7 +116,7 @@ export default function DashboardLayout({
                   label: "Code Security",
                   href: "/code-security",
                   icon: (
-                    <IconCode className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+                    <Code className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" weight="duotone" />
                   ),
                 }}
               />
@@ -125,7 +125,7 @@ export default function DashboardLayout({
                   label: "Firewall",
                   href: "/firewall",
                   icon: (
-                    <IconShieldLock className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+                    <ShieldCheck className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" weight="duotone" />
                   ),
                 }}
               />
@@ -134,7 +134,7 @@ export default function DashboardLayout({
                   label: "Audits",
                   href: "/audits",
                   icon: (
-                    <IconClipboardCheck className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+                    <ClipboardText className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-300" weight="duotone" />
                   ),
                 }}
               />
@@ -142,7 +142,7 @@ export default function DashboardLayout({
           </div>
         </SidebarBody>
       </Sidebar>
-      <div className="flex flex-1 w-full h-full overflow-y-auto bg-white dark:bg-neutral-900 border-l border-neutral-200 dark:border-neutral-700">
+      <div className="flex flex-1 w-full h-full overflow-y-auto no-scrollbar bg-slate-50 dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800">
           {children}
       </div>
     </div>

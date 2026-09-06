@@ -35,7 +35,7 @@ export default function AttackTimeline({ nodes, activeStep, onStepClick }: Attac
   };
 
   return (
-    <div className="w-full flex items-center justify-between relative px-10 py-12 bg-slate-50/50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+    <div className="w-full flex items-center justify-between relative px-10 py-12 bg-slate-50/50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar">
         {/* Connection Line */}
         <div className="absolute top-1/2 left-0 w-full h-0.5 bg-slate-200 dark:bg-slate-800 -z-0"></div>
         
@@ -82,7 +82,7 @@ export default function AttackTimeline({ nodes, activeStep, onStepClick }: Attac
                     {isCurrent && (
                         <motion.div
                             layoutId="node-details"
-                            className="absolute bottom-20 w-48 bg-white dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xl z-20"
+                            className="absolute bottom-20 w-48 bg-white dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xl z-50"
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                         >

@@ -14,7 +14,7 @@ export default function FirewallPage() {
   const currentStage = evolutionScenarios[stageIndex];
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 dark:bg-slate-950 font-[family-name:var(--font-sans)] overflow-hidden">
+    <div className="flex flex-col h-full w-full bg-slate-50 dark:bg-slate-950 font-[family-name:var(--font-sans)] overflow-hidden">
         
         {/* Header */}
         <div className="h-16 px-6 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0 z-20">
@@ -66,7 +66,7 @@ export default function FirewallPage() {
                      <div className="h-full min-h-0 overflow-hidden">
                          <LearnedBehaviors behaviors={currentStage.learnedBehaviors} />
                      </div>
-                     <div className="h-full min-h-0 overflow-hidden">
+                     <div className="h-full min-h-0 overflow-hidden no-scrollbar">
                          <ImpactFeed cards={currentStage.impactCards} />
                      </div>
                 </div>

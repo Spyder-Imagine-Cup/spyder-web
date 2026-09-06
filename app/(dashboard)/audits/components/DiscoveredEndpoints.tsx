@@ -37,7 +37,7 @@ export default function DiscoveredEndpoints({ endpoints, selectedId, onSelect }:
              <span className="text-[10px] text-slate-400 font-mono">{endpoints.length} found</span>
          </div>
 
-         <div className="flex-1 overflow-y-auto p-2 space-y-2">
+         <div className="flex-1 overflow-y-auto no-scrollbar p-2 space-y-2">
              {endpoints.map((endpoint) => {
                  const isMetadata = endpoint.url.includes("169.254") || endpoint.url.includes("metadata");
                  

@@ -20,7 +20,7 @@ export default function PolicyDiffViewer({ secure, vulnerable, isFixed }: Policy
              <span className="text-[10px] text-slate-400 font-mono">apache2.conf / nginx.conf</span>
          </div>
          
-         <div className="flex-1 grid grid-cols-2 text-xs font-mono overflow-auto">
+         <div className="flex-1 grid grid-cols-2 text-xs font-mono overflow-auto no-scrollbar">
              {/* Left: Secure Policy */}
              <div className="bg-slate-50/50 dark:bg-slate-950/30 border-r border-slate-200 dark:border-slate-800 p-2">
                  <div className="mb-2 text-[10px] font-bold text-green-600 dark:text-green-400 uppercase tracking-wider flex items-center gap-1.5">

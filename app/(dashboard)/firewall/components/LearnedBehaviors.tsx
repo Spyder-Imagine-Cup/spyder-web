@@ -23,7 +23,7 @@ export default function LearnedBehaviors({ behaviors }: LearnedBehaviorsProps) {
         </div>
 
         {/* List */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-2">
+        <div className="flex-1 p-4 overflow-y-auto no-scrollbar space-y-2">
              {behaviors.map((item) => (
                  <div key={item.id} className="flex items-center gap-3 p-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors group">
                       <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 

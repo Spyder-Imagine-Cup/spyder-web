@@ -117,7 +117,7 @@ export default function CVECards({ cves }: CVECardsProps) {
                 </div>
 
                 {/* Content */}
-                <div className="p-5 overflow-y-auto flex-1 space-y-6">
+                <div className="p-5 overflow-y-auto no-scrollbar flex-1 space-y-6">
                     {/* Why is this risky? */}
                     <div>
                         <div className="flex items-center gap-2 mb-3 text-purple-600 dark:text-purple-400 font-semibold">
