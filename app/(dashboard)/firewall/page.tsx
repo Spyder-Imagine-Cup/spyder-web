@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 import { evolutionScenarios } from "./data";
+import DecisionArena from "./components/DecisionArena";
 import IntelligenceStack from "./components/IntelligenceStack";
 import StaticPanel from "./components/StaticPanel";
 import NarrativeTimeline from "./components/NarrativeTimeline";
 import ImpactFeed from "./components/ImpactFeed";
 import LearnedBehaviors from "./components/LearnedBehaviors";
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { ShieldAlert, ShieldCheck, Activity } from "lucide-react";
 
 export default function FirewallPage() {
   const [stageIndex, setStageIndex] = useState(0);
   const currentStage = evolutionScenarios[stageIndex];
+  const decisionMetrics = currentStage.decisionContext?.metrics;
 
   return (
     <div className="flex flex-col h-full w-full bg-slate-50 dark:bg-slate-950 font-[family-name:var(--font-sans)] overflow-hidden">
@@ -26,16 +28,37 @@ export default function FirewallPage() {
                 <p className="text-xs text-slate-500">Autonomous Policy Evolution & Reinforcement System</p>
              </div>
 
-             <div className="flex items-center gap-4">
+             <div className="flex items-center gap-6">
+                 {/* New Metrics */}
+                 {decisionMetrics && (
+                     <div className="flex items-center gap-4">
+                        <div className="flex flex-col items-end">
+                            <span className="text-[10px] uppercase font-bold text-slate-400">Decision Confidence</span>
+                            <span className="text-sm font-bold text-blue-600 dark:text-blue-400 font-mono">
+                                {decisionMetrics.decisionConfidence}%
+                            </span>
+                        </div>
+                        <div className="h-8 w-px bg-slate-100 dark:bg-slate-800"></div>
+                        <div className="flex flex-col items-end">
+                            <span className="text-[10px] uppercase font-bold text-slate-400">Rollback Cost</span>
+                            <span className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                                Low
+                            </span>
+                        </div>
+                     </div>
+                 )}
+                 
+                 <div className="h-8 w-px bg-slate-200 dark:bg-slate-800"></div>
+
                  <div className="flex flex-col items-end">
                      <span className="text-[10px] font-bold text-slate-400 uppercase">Defense Status</span>
                      {currentStage.isThreatNeutralized ? (
                           <span className="text-sm font-bold text-green-600 dark:text-green-400 flex items-center gap-1.5">
-                              <ShieldCheck size={16} /> THREAT NEUTRALIZED
+                              <ShieldCheck size={16} /> IMMUNE
                           </span>
                      ) : (
-                          <span className="text-sm font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5 animate-pulse">
-                              <ShieldAlert size={16} /> DEFENSE EVOLVING
+                          <span className="text-sm font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                              <Activity size={16} className="animate-pulse" /> ACTIVE
                           </span>
                      )}
                  </div>
@@ -43,25 +66,30 @@ export default function FirewallPage() {
         </div>
 
         {/* Main Workspace */}
-        <div className="flex-1 p-6 flex flex-col min-h-0 bg-slate-100 dark:bg-black/20 overflow-hidden relative">
+        <div className="flex-1 p-6 grid grid-rows-[minmax(0,3.5fr)_minmax(0,3fr)_minmax(0,3.5fr)] gap-6 min-h-0 bg-slate-100 dark:bg-black/20 overflow-hidden relative">
             
-            {/* Top Half: Static vs AI (The Core "Teaching" Area) */}
-            <div className="h-[45%] grid grid-cols-12 gap-6 min-h-0 mb-6 shrink-0">
+            {/* Top Section: Static vs AI Analysis - Gives context */}
+            <div className="grid grid-cols-12 gap-6 min-h-0 relative z-10">
                 {/* Left: Static - Fails */}
                 <div className="col-span-4 h-full">
                     <StaticPanel rules={currentStage.staticRules} />
                 </div>
                 
-                {/* Right: AI - Evolves */}
+                {/* Right: AI - Signals */}
                 <div className="col-span-8 h-full">
                     <IntelligenceStack stage={currentStage} />
                 </div>
             </div>
 
-            {/* Bottom Half: Evidence & Timeline */}
-            <div className="flex-1 grid grid-cols-12 gap-6 min-h-0">
+            {/* Middle Section: The Decision Arena (The "Breakthrough" Layer) */}
+            <div className="w-full min-h-0 relative z-0">
+                <DecisionArena decisionContext={currentStage.decisionContext} />
+            </div>
+
+            {/* Bottom Section: Evidence & Timeline - The result */}
+            <div className="grid grid-cols-12 gap-6 min-h-0 relative z-10">
                 
-                {/* Left: Learning & Impact */}
+                {/* Left: Impact & Learning */}
                 <div className="col-span-8 grid grid-cols-2 gap-6 h-full min-h-0">
                      <div className="h-full min-h-0 overflow-hidden">
                          <LearnedBehaviors behaviors={currentStage.learnedBehaviors} />
@@ -73,12 +101,6 @@ export default function FirewallPage() {
 
                 {/* Right: Timeline Control */}
                 <div className="col-span-4 h-full flex flex-col justify-end">
-                    <div className="bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-xl p-4 mb-4 flex-1">
-                        <h4 className="text-sm font-bold text-slate-800 dark:text-white mb-2">Stage Analysis</h4>
-                        <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                            {currentStage.description}
-                        </p>
-                    </div>
                     <NarrativeTimeline 
                         stages={evolutionScenarios} 
                         currentIndex={stageIndex} 

@@ -38,17 +38,7 @@ export default function IntelligenceStack({ stage }: IntelligenceStackProps) {
 
         {/* Stack Layers */}
         <div className="flex-1 p-4 flex flex-col gap-3 relative">
-             {/* Packet Animation Overlay - Only functional in later stages to show processing depth */}
-             <div className="absolute inset-0 z-20 pointer-events-none p-4 flex flex-col gap-3">
-                 <motion.div
-                    key={stage.id} // Reset on stage change
-                    initial={{ top: '0%' }}
-                    animate={{ top: stage.id === 'T0' ? '100%' : '100%' }} // Just simple drop for now
-                    transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                    className="absolute left-1/2 -ml-1 w-2 h-2 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]"
-                    style={{ display: stage.isThreatNeutralized ? 'none' : 'block' }}
-                 />
-             </div>
+
 
              {stage.layers.map((layer, index) => {
                  const isActive = layer.status === 'active' || layer.status === 'learning' || layer.status === 'locked';

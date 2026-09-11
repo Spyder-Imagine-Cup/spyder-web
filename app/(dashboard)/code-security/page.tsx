@@ -79,7 +79,7 @@ export default function CodeSecurityPage() {
                            ? 'bg-red-50 border-red-200 text-red-700 dark:bg-red-900/30 dark:border-red-800 dark:text-red-400'
                            : 'bg-orange-50 border-orange-200 text-orange-700 dark:bg-orange-900/30 dark:border-orange-800 dark:text-orange-400'
                     }`}>
-                        {activeScenario.context.status === 'Blocked' ? <XCircle size={14} weight="fill" /> : <AlertCircle size={14} weight="fill" />}
+                        {activeScenario.context.status === 'Blocked' ? <XCircle size={14} /> : <AlertCircle size={14} />}
                         <span className="text-xs font-bold uppercase tracking-wide">{activeScenario.context.status === 'Blocked' ? 'Merge Blocked' : 'Check Failed'}</span>
                     </div>
                     <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
