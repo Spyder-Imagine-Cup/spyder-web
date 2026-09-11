@@ -1,9 +1,15 @@
+"use client";
+
 import MapContainer from "./components/MapContainer"
 import Image from "next/image"
 import Link from "next/link"
 import { TotalRequests, TopCountries, RegionCount, StatsGrid } from "./components/StatsDisplay"
+import { useState } from "react"
+import OnboardingWizard from "@/components/onboarding/OnboardingWizard"
 
 export default function Home() {
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
   return (
     <main className="font-mono h-screen w-full relative overflow-hidden flex flex-col bg-blue-50">
       {/* Background Map & Overlay */}
@@ -11,6 +17,9 @@ export default function Home() {
         <MapContainer />
       </div>
       <div className="absolute inset-0 bg-blue-50/30 backdrop-blur-[2px] z-10 pointer-events-none"></div>
+
+      {/* Onboarding Wizard Modal */}
+      <OnboardingWizard isOpen={showOnboarding} onClose={() => setShowOnboarding(false)} />
 
       {/* Main Content */}
       <div className="relative z-20 w-full h-full flex flex-col p-6 md:p-8 lg:p-12">
@@ -38,12 +47,12 @@ export default function Home() {
 
              {/* Moved Buttons Here */}
              <div className="flex flex-row gap-3 justify-start pointer-events-auto">
-                <Link 
-                  href="/home"
+                <button 
+                  onClick={() => setShowOnboarding(true)}
                   className="px-6 py-3 bg-blue-700 text-white font-bold rounded-lg hover:bg-blue-800 transition-all shadow-md hover:shadow-lg text-base"
                 >
                   Enter Platform
-                </Link>
+                </button>
                 <button className="px-6 py-3 border-2 border-blue-800 text-blue-800 font-bold rounded-lg hover:bg-white/50 transition-colors text-base">
                   Explore Live Demo
                 </button>

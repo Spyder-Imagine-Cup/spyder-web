@@ -171,6 +171,87 @@ export const prScenarios: PRScenario[] = [
                 remediation_suggestion: "Remove sensitive keys from comments even if they are test keys, or ensure they are revoked."
             }
         ]
+    },
+    {
+        id: "pr-156",
+        label: "Chore: Update Dependencies",
+        context: {
+          repository: "acme/frontend-dashboard",
+          pr_number: 156,
+          branch: "chore/deps-bump",
+          status: "Blocked",
+          commit_hash: "e4d3c2b",
+          author: {
+            name: "Dependabot Clone",
+            avatar_url: "https://github.com/github.png"
+          },
+          stats: {
+            total_issues: 1,
+            critical_issues: 1,
+            intent_risks: 1
+          }
+        },
+        issues: [
+            {
+                id: "ISS-06",
+                type: "Suspicious Intent",
+                severity: "Critical",
+                title: "Typosquatting Package Detected",
+                file: "package.json",
+                line: 42,
+                status: "Open",
+                intent_risk: "High",
+                ai_reasoning: "The package `reaact-dom` appears to be a typosquatting attempt targeting `react-dom`. This is a high-confidence supply chain attack vector.",
+                intent_analysis: "The package name deviates by one character from a popular library. The author of the package has no other reputation. The timeline of release follows a recent CVE in the official package, suggesting an opportunistic attack.",
+                code_snippet: `40:   "dependencies": {
+41:     "react": "^18.2.0",
+42:     "reaact-dom": "^18.2.0",
+43:     "lucide-react": "^0.263.1"
+44:   },`,
+                remediation_suggestion: "Reject this PR immediately and investigate the source of this dependency addition. Ensure `react-dom` is used."
+            }
+        ]
+    },
+    {
+        id: "pr-160",
+        label: "Infra: Add Analytics Bucket",
+        context: {
+          repository: "acme/infrastructure",
+          pr_number: 160,
+          branch: "infra/analytics-storage",
+          status: "Issues Detected",
+          commit_hash: "b7a8901",
+          author: {
+            name: "Dave DevOps",
+            avatar_url: "https://github.com/shadcn.png"
+          },
+          stats: {
+            total_issues: 1,
+            critical_issues: 0,
+            intent_risks: 0
+          }
+        },
+        issues: [
+            {
+                id: "ISS-07",
+                type: "Vulnerability",
+                severity: "High",
+                title: "S3 Bucket Public Read Access",
+                file: "terraform/analytics.tf",
+                line: 15,
+                status: "Open",
+                intent_risk: "Low",
+                ai_reasoning: "The S3 bucket ACL is set to 'public-read', exposing all analytics data to the public internet.",
+                code_snippet: `12: resource "aws_s3_bucket" "analytics" {
+13:   bucket = "acme-analytics-2024"
+14:   
+15:   acl    = "public-read"
+16:   
+17:   tags = {
+18:     Environment = "Production"`,
+                remediation_suggestion: "Change the ACL to 'private' and use CloudFront or signed URLs for access if needed."
+            }
+        ]
     }
 ];
 

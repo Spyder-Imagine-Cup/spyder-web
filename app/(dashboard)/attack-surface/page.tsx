@@ -18,18 +18,54 @@ export default function AttackSurface() {
   const [showRightPanel, setShowRightPanel] = useState(true);
   const [timeline, setTimeline] = useState('all');
 
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Smart Filtering to preserve hierarchy
+  const q = searchQuery.toLowerCase();
+  
+  // 1. Find matching sub-items first
+  const matchingServices = mockASMData.services.filter(s => s.name.toLowerCase().includes(q));
+  const matchingPorts = mockASMData.ports.filter(p => 
+    p.port.toString().includes(q) || 
+    p.protocol.toLowerCase().includes(q) || 
+    matchingServices.some(s => s.port_id === p.id)
+  );
+  const matchingSubdomains = mockASMData.subdomains.filter(s => 
+    s.name.toLowerCase().includes(q) || 
+    matchingPorts.some(p => p.subdomain_id === s.id)
+  );
+  const matchingDomains = mockASMData.domains.filter(d => 
+    d.name.toLowerCase().includes(q) || 
+    matchingSubdomains.some(s => s.domain_id === d.id)
+  );
+
+  const filteredData = {
+    ...mockASMData,
+    domains: matchingDomains,
+    subdomains: matchingSubdomains,
+    ports: matchingPorts,
+    services: matchingServices
+  };
+
+  // If search is active, we might want to pass all matching nodes. 
+  // For Graph, let's keep it simple: pass filtered data or just highlight? 
+  // Let's pass filtered data to AssetList, but keep Graph full or full context?
+  // User asked for "search assets functional". Usually means the list filters.
+  
   const handleSelect = (id: string, type: string) => {
     setSelectedNodeId(id);
     
-    // Find the node object from data
+    // Find the node object from data (using full data to ensure lookup works even if hidden from list?)
+    // Actually if it's not in the list, we can't click it? 
+    // Let's stick to full data lookup.
     let node = null;
     if (type === 'domain') node = mockASMData.domains.find(d => d.id === id);
     else if (type === 'subdomain') node = mockASMData.subdomains.find(s => s.id === id);
     else if (type === 'port') node = mockASMData.ports.find(p => p.id === id);
     else if (type === 'service') node = mockASMData.services.find(s => s.id === id);
     
-    if (node) setSelectedNode({ ...node, group: type }); // Ensure group is set for consistency
-    else if (!id) setSelectedNode(null); // Clear if deselecting
+    if (node) setSelectedNode({ ...node, group: type }); 
+    else if (!id) setSelectedNode(null); 
   };
 
   const handleGraphClick = (node: any) => {
@@ -38,64 +74,75 @@ export default function AttackSurface() {
         setSelectedNode(node);
         if (!showRightPanel) setShowRightPanel(true);
     } else {
-        // Clicked background
         setSelectedNodeId(undefined);
         setSelectedNode(null);
     }
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden">
+    <div className="flex flex-col h-full bg-slate-100 dark:bg-black text-slate-900 dark:text-slate-100 overflow-hidden font-sans">
       {/* Top Bar */}
-      <div className="h-14 border-b border-slate-200 dark:border-slate-800 flex items-center px-4 bg-white dark:bg-slate-900 shadow-sm z-10 shrink-0 gap-4">
-        <div className="flex items-center gap-2">
+      <div className="h-16 border-b border-slate-200 dark:border-slate-800 flex items-center px-6 bg-white dark:bg-slate-950 shadow-sm z-20 shrink-0 gap-4">
+        <div className="flex items-center gap-3">
             {!showLeftPanel && (
                 <button 
                     onClick={() => setShowLeftPanel(true)}
-                    className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md text-slate-500 transition-colors"
+                    className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-500 transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
                     title="Show Inventory"
                 >
-                    <LayoutTemplate className="w-4 h-4" />
+                    <LayoutTemplate className="w-5 h-5" />
                 </button>
             )}
-            <h1 className="text-lg font-semibold flex items-center gap-2">
-                <span className="w-2 h-6 bg-blue-600 rounded-sm"></span>
+            <h1 className="text-xl font-bold flex items-center gap-3 text-slate-900 dark:text-white tracking-tight">
+                <span className="w-2.5 h-7 bg-blue-600 rounded-sm shadow-blue-500/20 shadow-lg"></span>
                 Attack Surface
             </h1>
         </div>
         
-        <div className="h-6 w-px bg-slate-200 dark:bg-slate-800 mx-2"></div>
+        <div className="h-8 w-px bg-slate-200 dark:bg-slate-800 mx-2"></div>
         
         <div className="flex items-center gap-2 text-sm">
-            <span className="text-slate-500">Org:</span>
-            <span className="font-medium bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded flex items-center gap-1">
+            <span className="text-slate-500 font-medium">Context:</span>
+            <span className="font-semibold bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1 rounded-md flex items-center gap-2 text-slate-700 dark:text-slate-300">
                 {mockASMData.metadata.organization}
-                <span className="text-[10px] uppercase text-slate-400 border border-slate-300 dark:border-slate-700 px-1 rounded ml-1">{mockASMData.metadata.environment}</span>
+                <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded ml-1">{mockASMData.metadata.environment}</span>
             </span>
         </div>
 
         <div className="ml-auto flex items-center gap-4">
-             <div className="relative">
-                <Search className="absolute left-2.5 top-1.5 h-4 w-4 text-slate-400" />
+             <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                     <Search className="h-4 w-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
+                </div>
                 <input 
                     type="text" 
-                    placeholder="Search assets..." 
-                    className="h-8 pl-9 pr-4 text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-full w-64 focus:ring-2 focus:ring-blue-500 outline-none"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search visible assets..." 
+                    className="h-10 pl-10 pr-32 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl w-96 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm"
                 />
+                 {/* Active Tab Badge inside search */}
+                <div className="absolute inset-y-0 right-1.5 flex items-center">
+                    <span className="text-[10px] font-bold text-slate-400 bg-slate-200 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 uppercase tracking-widest">
+                        Attack Surface
+                    </span>
+                </div>
              </div>
-             <div className="flex items-center gap-2 border border-slate-200 dark:border-slate-800 rounded-lg p-1 bg-slate-50 dark:bg-slate-900">
-                <div className="text-xs text-slate-500 px-2">Risk Score</div>
-                <div className="text-lg font-bold text-red-600 px-2 border-l border-slate-200 dark:border-slate-800">
+             
+             <div className="flex items-center gap-3 border border-slate-200 dark:border-slate-800 rounded-xl p-1.5 bg-slate-50 dark:bg-slate-900 shadow-sm">
+                <div className="text-xs font-semibold text-slate-500 px-2 uppercase tracking-wide">Risk Score</div>
+                <div className="text-lg font-black text-white bg-red-600 px-3 py-0.5 rounded-lg shadow-red-600/20 shadow-md">
                     {mockASMData.metadata.risk_score}
                 </div>
              </div>
+
              {!showRightPanel && (
                 <button 
                     onClick={() => setShowRightPanel(true)}
-                    className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md text-slate-500 transition-colors border border-slate-200 dark:border-slate-700"
+                    className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-500 transition-colors border border-slate-200 dark:border-slate-800 shadow-sm"
                     title="Show Details Panel"
                 >
-                    <PanelRightOpen className="w-4 h-4" />
+                    <PanelRightOpen className="w-5 h-5" />
                 </button>
              )}
         </div>
@@ -108,20 +155,20 @@ export default function AttackSurface() {
             {showLeftPanel && (
                 <motion.div 
                     initial={{ width: 0, opacity: 0 }}
-                    animate={{ width: "16rem", opacity: 1 }}
+                    animate={{ width: "18rem", opacity: 1 }}
                     exit={{ width: 0, opacity: 0 }}
                     transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="shrink-0 border-r border-slate-200 dark:border-slate-800 relative group overflow-hidden"
+                    className="shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 relative group z-10 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)]"
                 >
-                    <div className="w-64 h-full"> {/* Inner container with fixed width to prevent content squishing */}
+                    <div className="w-72 h-full flex flex-col"> 
                         <AssetList 
-                            data={mockASMData} 
+                            data={filteredData}  // Use filtered data
                             onSelect={handleSelect} 
                             selectedId={selectedNodeId} 
                         />
                          <button 
                             onClick={() => setShowLeftPanel(false)}
-                            className="absolute top-2 right-2 p-1 bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="absolute top-3 right-3 p-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity"
                             title="Collapse"
                          >
                              <PanelLeftClose className="w-4 h-4" />
@@ -131,10 +178,10 @@ export default function AttackSurface() {
             )}
         </AnimatePresence>
 
-        {/* Center Pane: Graph (55% implied by flex-1) */}
-        <div className="flex-1 bg-slate-50 dark:bg-slate-900/50 p-4 relative min-w-0"> {/* min-w-0 crucial for flex child text truncation/shrinking */}
+        {/* Center Pane: Graph */}
+        <div className="flex-1 bg-slate-100 dark:bg-slate-950/50 p-6 relative min-w-0">
             <AttackSurfaceGraph 
-                data={mockASMData} 
+                data={mockASMData} // Graph can show full context, or we can filter it too. Let's keep graph full for context.
                 onNodeClick={handleGraphClick}
                 selectedNodeId={selectedNodeId}
                 timeline={timeline}

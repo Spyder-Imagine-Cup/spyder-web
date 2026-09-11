@@ -154,6 +154,9 @@ export const MobileSidebar = ({
   );
 };
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 export const SidebarLink = ({
   link,
   className,
@@ -161,28 +164,40 @@ export const SidebarLink = ({
 }: {
   link: Links;
   className?: string;
+  props?: React.ComponentProps<typeof Link>;
 }) => {
   const { open, animate } = useSidebar();
+  const pathname = usePathname();
+  const isActive = pathname === link.href;
+
   return (
-    <a
+    <Link
       href={link.href}
       className={cn(
-        "flex items-center justify-start gap-2  group/sidebar py-2",
+        "flex items-center justify-start gap-2 group/sidebar py-2 px-2 rounded-lg transition-colors",
+        isActive 
+            ? "bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white font-medium" 
+            : "text-neutral-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-slate-800",
         className
       )}
       {...props}
     >
-      {link.icon}
+      <div className={cn("shrink-0", isActive ? "text-blue-600 dark:text-blue-400" : "")}>
+        {link.icon}
+      </div>
 
       <motion.span
         animate={{
           display: animate ? (open ? "inline-block" : "none") : "inline-block",
           opacity: animate ? (open ? 1 : 0) : 1,
         }}
-        className="text-neutral-700 dark:text-neutral-200 text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0"
+        className={cn(
+            "text-sm group-hover/sidebar:translate-x-1 transition duration-150 whitespace-pre inline-block !p-0 !m-0",
+            isActive ? "text-slate-900 dark:text-white" : "text-neutral-700 dark:text-neutral-200"
+        )}
       >
         {link.label}
       </motion.span>
-    </a>
+    </Link>
   );
 };

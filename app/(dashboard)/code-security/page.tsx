@@ -4,29 +4,42 @@ import { useState } from "react";
 import { prScenarios, SecurityIssue } from "./data";
 import FindingsList from "./components/FindingsList";
 import CodeContextPanel from "./components/CodeContextPanel";
-import { GitPullRequest, GitBranch, Github, CheckCircle2, XCircle, AlertCircle, Shield, Play } from "lucide-react";
+import { GitPullRequest, GitBranch, Github, CheckCircle2, XCircle, AlertCircle, Shield, Play, Loader2, ChevronDown } from "lucide-react";
 
 export default function CodeSecurityPage() {
   const [activeScenario, setActiveScenario] = useState(prScenarios[0]);
   const [selectedIssue, setSelectedIssue] = useState<SecurityIssue | null>(activeScenario.issues[0]);
+  
+  const [isScanning, setIsScanning] = useState(false);
+  const [isRequesting, setIsRequesting] = useState(false);
+
+  const handleScan = () => {
+      setIsScanning(true);
+      setTimeout(() => setIsScanning(false), 2000);
+  };
+  
+  const handleRequest = () => {
+      setIsRequesting(true);
+      setTimeout(() => setIsRequesting(false), 2000);
+  };
 
   return (
-    <div className="flex flex-col w-full h-full bg-slate-50 dark:bg-slate-950 font-[family-name:var(--font-sans)] overflow-hidden">
+    <div className="flex flex-col w-full h-full bg-slate-100 dark:bg-black font-[family-name:var(--font-sans)] overflow-hidden">
         
         {/* Top Bar: Repository Context & Selector */}
-        <div className="h-16 px-6 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0">
+        <div className="h-16 px-6 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 flex items-center justify-between shrink-0 shadow-sm z-10">
             <div className="flex items-center gap-4">
-                <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full">
-                    <Github size={20} className="text-slate-900 dark:text-white" />
+                <div className="p-2.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <Github size={20} className="text-black dark:text-white" />
                 </div>
                 <div>
                     <div className="flex items-center gap-2 text-sm text-slate-500 mb-0.5">
-                        <span className="font-semibold text-slate-900 dark:text-slate-200">{activeScenario.context.repository}</span>
-                        <span>/</span>
+                        <span className="font-bold text-slate-900 dark:text-slate-100 tracking-tight">{activeScenario.context.repository}</span>
+                        <span className="text-slate-300">/</span>
                         {/* PR Selector Dropdown */}
                          <div className="relative group">
                             <select 
-                                className="appearance-none bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white py-0.5 pl-1 pr-6 rounded cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                                className="appearance-none bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold text-blue-600 dark:text-blue-400 py-0.5 pl-2 pr-6 rounded-md cursor-pointer focus:outline-none transition-colors"
                                 value={activeScenario.id}
                                 onChange={(e) => {
                                     const scenario = prScenarios.find(s => s.id === e.target.value);
@@ -37,16 +50,16 @@ export default function CodeSecurityPage() {
                                 }}
                             >
                                 {prScenarios.map(s => (
-                                    <option key={s.id} value={s.id}>#{s.context.pr_number}: {s.context.branch}</option>
+                                    <option key={s.id} value={s.id}>PR #{s.context.pr_number}: {s.context.branch}</option>
                                 ))}
                             </select>
                             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1 text-slate-400">
-                                <svg className="fill-current h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                                <ChevronDown size={12} strokeWidth={3} />
                             </div>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-1.5 text-xs font-mono bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-300">
+                        <div className="flex items-center gap-1.5 text-xs font-mono bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400">
                              <GitBranch size={12} />
                              {activeScenario.context.branch}
                         </div>
@@ -61,22 +74,22 @@ export default function CodeSecurityPage() {
             <div className="flex items-center gap-6">
                  {/* Status Badge & Gate Reason */}
                  <div className="flex flex-col items-end">
-                    <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border mb-1 ${
+                    <div className={`flex items-center gap-2 px-3 py-1 rounded-full border mb-1.5 shadow-sm ${
                         activeScenario.context.status === 'Blocked' 
-                           ? 'bg-red-50 border-red-200 text-red-700 dark:bg-red-900/20 dark:border-red-800 dark:text-red-400'
-                           : 'bg-orange-50 border-orange-200 text-orange-700 dark:bg-orange-900/20 dark:border-orange-800 dark:text-orange-400'
+                           ? 'bg-red-50 border-red-200 text-red-700 dark:bg-red-900/30 dark:border-red-800 dark:text-red-400'
+                           : 'bg-orange-50 border-orange-200 text-orange-700 dark:bg-orange-900/30 dark:border-orange-800 dark:text-orange-400'
                     }`}>
-                        {activeScenario.context.status === 'Blocked' ? <XCircle size={16} /> : <AlertCircle size={16} />}
-                        <span className="text-sm font-bold">{activeScenario.context.status === 'Blocked' ? 'Merge Blocked' : 'Check Failed'}</span>
+                        {activeScenario.context.status === 'Blocked' ? <XCircle size={14} weight="fill" /> : <AlertCircle size={14} weight="fill" />}
+                        <span className="text-xs font-bold uppercase tracking-wide">{activeScenario.context.status === 'Blocked' ? 'Merge Blocked' : 'Check Failed'}</span>
                     </div>
-                    <div className="flex items-center gap-3 text-[10px] font-medium text-slate-500">
-                        <span className="flex items-center gap-1 text-red-600 dark:text-red-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-600 dark:bg-red-400"></span>
-                            {activeScenario.context.stats.critical_issues} Critical Issue
+                    <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        <span className="flex items-center gap-1.5 text-red-600 dark:text-red-400">
+                            <div className="w-1.5 h-1.5 rounded-full bg-red-600 dark:bg-red-400 animate-pulse"></div>
+                            {activeScenario.context.stats.critical_issues} Critical
                         </span>
-                        <span className="flex items-center gap-1 text-purple-600 dark:text-purple-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-purple-600 dark:bg-purple-400"></span>
-                            {activeScenario.context.stats.intent_risks} Intent Risk
+                        <span className="flex items-center gap-1.5 text-purple-600 dark:text-purple-400">
+                            <div className="w-1.5 h-1.5 rounded-full bg-purple-600 dark:bg-purple-400"></div>
+                            {activeScenario.context.stats.intent_risks} Suspicious
                         </span>
                     </div>
                  </div>
@@ -84,12 +97,21 @@ export default function CodeSecurityPage() {
                  <div className="h-8 w-px bg-slate-200 dark:bg-slate-800"></div>
 
                  <div className="flex gap-3">
-                     <button className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-                        Re-run Scan
+                     <button 
+                        onClick={handleScan}
+                        disabled={isScanning}
+                        className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center gap-2 disabled:opacity-70"
+                     >
+                        {isScanning ? <Loader2 size={16} className="animate-spin" /> : <Shield size={16} />}
+                        {isScanning ? 'Scanning...' : 'Re-run Scan'}
                      </button>
-                      <button className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors shadow-sm flex items-center gap-2">
-                        <Play size={16} />
-                        Request Changes
+                      <button 
+                        onClick={handleRequest}
+                        disabled={isRequesting}
+                        className="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-red-600 rounded-lg hover:bg-red-700 transition-all shadow-md shadow-red-600/20 flex items-center gap-2 disabled:bg-red-800"
+                     >
+                        {isRequesting ? <CheckCircle2 size={16} /> : <Play size={16} />}
+                        {isRequesting ? 'Request Sent' : 'Request Changes'}
                      </button>
                  </div>
             </div>
