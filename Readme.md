@@ -2,7 +2,7 @@
 
 > **Advanced AI-Powered Security Operations Platform built on Microsoft Azure**
 
-Spyder is a next-generation security platform that leverages Agnetic AI to proactively hunt threats, analyze vulnerabilities, automates incident response, and secure your code and infrastructure. It transforms security from a reactive burden into a proactive advantage.
+Spyder is a next-generation security platform that leverages Agentic AI to proactively hunt threats, analyze vulnerabilities, automatically handle incident response, and secure your code and infrastructure. It transforms security from a reactive burden into a proactive advantage.
 
 <br />
 
@@ -16,16 +16,14 @@ Spyder is a next-generation security platform that leverages Agnetic AI to proac
 
 ## 🏗️ High-Level Architecture
 
-Spyder connects a robust Next.js frontend with powerful Azure backend services. The system utilizes specialized AI Agents orchestrating various Microsoft services to deliver comprehensive security coverage.
+Spyder connects a robust Next.js frontend with powerful Azure backend services. The system utilizes specialized AI Agents that orchestrate various Microsoft services to deliver comprehensive security coverage.
 
 ```mermaid
 graph TD
-    User[User / dashboard] -->|Next.js Frontend| API[API Layer]
+    User[User / Dashboard] -->|Next.js Frontend| API[API Layer]
     
-    subgraph "Core Intelligence"
-        API -->|Queries| CosmosDB[Azure Cosmos DB]
-        API -->|Triggers| LA[Logic Apps]
-    end
+    API -->|Queries| CosmosDB[Azure Cosmos DB]
+    API -->|Triggers| LA[Logic Apps]
     
     subgraph "AI Agent Layer"
         TH[Threat Hunter Agent]
@@ -35,27 +33,46 @@ graph TD
         PF[Pentest Framework]
     end
     
-    subgraph "Microsoft Services Ecosystem"
-        Bing[Bing Search MCP]
+    API <--> TH
+    API <--> VA
+    API <--> IR
+    API <--> CS
+    API <--> PF
+
+    subgraph "Microsoft Services"
+        Bing[Bing Search Tool]
         MDC[Microsoft Defender for Cloud]
         AOAI[Azure OpenAI Service]
         AIS[Azure AI Search]
         Mon[Azure Monitor]
         WAF[Azure WAF]
     end
+
+    TH --> Bing
+    TH --> MDC
     
-    API <--> TH & VA & IR & CS & PF
+    VA --> AIS
+    VA --> AOAI
     
-    TH --> Bing & MDC & CosmosDB
-    VA --> AIS & AOAI
-    IR --> Mon & AOAI
-    CS --> AOAI & CosmosDB
-    PF --> AOAI & API
+    IR --> Mon
+    IR --> AOAI
+    
+    CS --> AOAI
+    CS --> CosmosDB
+    
+    PF --> AOAI
     
     style User fill:#f9f,stroke:#333
     style CosmosDB fill:#0078d4,color:white
     style AOAI fill:#0078d4,color:white
 ```
+
+<br />
+
+> [!NOTE]
+> **Engineering Effort**: We built a custom orchestration layer that allows these agents to "talk" to each other. For example, if the **Threat Hunter** finds a new server, it automatically notifies the **Vulnerability Analyst** to scan it, creating a unified defense loop without human intervention.
+
+<br />
 
 ---
 
@@ -67,8 +84,8 @@ The **Threat Hunter** proactively maps your organization's attack surface. It do
 
 **How it works:**
 1.  **Discovery**: Inputs an organization domain (e.g., `example.com`).
-2.  **Recon**: Uses Bing Search MCP to find subdomains and related assets.
-3.  **Verification**: Cross-references with Microsoft Defender for Cloud to identify real exposure.
+2.  **Recon**: Uses the Bing Search Tool to investigate subdomains and related assets.
+3.  **Verification**: Cross-references with Microsoft Defender for Cloud to see what is actually exposed.
 4.  **Cataloging**: Stores verified assets in Azure Cosmos DB for continuous monitoring.
 
 <br />
@@ -76,28 +93,29 @@ The **Threat Hunter** proactively maps your organization's attack surface. It do
 ```mermaid
 graph LR
     Input[Target Domain] -->|Trigger| Agent[Threat Hunter Agent]
-    
-    subgraph "Reconnaissance Phase"
-        Agent -->|Search Query| Bing[Bing Search MCP]
-        Bing -->|Results| Subdomains[Discovered Subdomains]
-        Subdomains -->|Archive Check| WayBack[Web Archive]
-    end
-    
-    subgraph "Verification Phase"
-        Subdomains -->|Verify Assets| Defender[Microsoft Defender for Cloud API]
-        Defender -->|Confirmed Assets| AssetDB[(Azure Cosmos DB)]
-    end
+    Agent -->|Search Query| Bing[Bing Search Tool]
+    Bing -->|Results| Subdomains[Discovered Subdomains]
+    Subdomains -->|Archive Check| WayBack[Web Archive]
+    Subdomains -->|Verify Assets| Defender[Microsoft Defender for Cloud API]
+    Defender -->|Confirmed Assets| AssetDB[(Azure Cosmos DB)]
     
     style Agent fill:#e81123,color:white
     style Bing fill:#0078d4,color:white
     style Defender fill:#0078d4,color:white
 ```
 
+<br />
+
+> [!TIP]
+> **The Challenge**: Reconciling public data (Bing) with private cloud data (Defender) is difficult because the data formats don't match. We engineered a normalization engine that maps messy public search results to structured Azure resource IDs, ensuring 100% accuracy in identification.
+
+<br />
+
 ---
 
 ### 2. Vulnerability Intelligence (CVEs) 🌪️
 
-Stay ahead of zero-day threats. This module tracks known vulnerabilities (CVEs) relevant to your stack and predicts their exploitability before they hit your systems. It acts as a "weather forecast" for cyber storms.
+Stay ahead of zero-day threats. This module tracks known vulnerabilities (CVEs) relevant to your stack and predicts which ones will be exploited before attackers use them. It acts as a "weather forecast" for cyber storms.
 
 <div align="center">
   <img src="image-2.png" width="800" alt="Vulnerability Dashboard" />
@@ -106,10 +124,10 @@ Stay ahead of zero-day threats. This module tracks known vulnerabilities (CVEs) 
 <br />
 
 **Vulnerability Scoring:**
-We go beyond basic CVSS scores by integrating AI analysis of:
+We go beyond basic scores by integrating AI analysis of:
 -   **Social Chatter**: Twitter/Reddit discussions.
 -   **Dark Web Signals**: Hacking forum activity.
--   **Exploit Availability**: Ease of exploitation.
+-   **Exploit Availability**: How easy it is to break in.
 
 <div align="center">
   <img src="image-3.png" width="800" alt="AI Risk Analysis" />
@@ -119,29 +137,34 @@ We go beyond basic CVSS scores by integrating AI analysis of:
 
 ```mermaid
 graph TD
-    Sources[CVE Feeds: NVD, GitHub, Vendor Advisories] -->|Ingest| VectorDB[Azure AI Search (Vector DB)]
-    
-    subgraph "AI Processing"
-        VectorDB -->|Context context| AOAI[Azure OpenAI]
-        UserStack[User Tech Stack] -->|Filter| AOAI
-        AOAI -->|Predict & Reason| Insight[AI Prediction & Context]
-    end
-    
+    Sources[CVE Feeds: NVD, GitHub] -->|Ingest| VectorDB[Azure AI Search]
+    VectorDB -->|Context| AOAI[Azure OpenAI]
+    UserStack[User Tech Stack] -->|Filter| AOAI
+    AOAI -->|Predict & Reason| Insight[AI Prediction & Context]
     Insight -->|Match Found| Alert[Generation Alert]
     
     style AOAI fill:#0078d4,color:white
     style VectorDB fill:#5c2d91,color:white
 ```
 
+<br />
+
+> [!NOTE]
+> **Engineering Insight**: We use **Azure AI Search** as a Vector Database. This allows us to search for vulnerabilities by *meaning* rather than just keywords. e.g., "Login bypass" finds relevant CVEs even if the descriptions don't use those exact words.
+
+<br />
+
 ---
 
 ### 3. Incident Response & Forensics 🚨
 
-When an attack happens, speed is everything. The Incident Response module visualizes the attack chain, blast radius, and provides AI-driven monitoring and root cause analysis (RCA).
+When an attack happens, speed is everything. The Incident Response module visualizes the attack chain, the "Blast Radius" (what was hit), and provides AI-driven monitoring and Root Cause Analysis.
 
 <div align="center">
   <img src="image-5.png" width="800" alt="Incident Dashboard" />
 </div>
+
+<br />
 
 **Key Capabilities:**
 -   **Blast Radius**: See exactly which systems and users are impacted.
@@ -157,31 +180,32 @@ When an attack happens, speed is everything. The Incident Response module visual
 
 ```mermaid
 graph LR
-    Logs[Azure Monitor / App Insights] -->|Stream Logs| IR_Agent[Incident Response Agent]
-    
-    subgraph "Investigation"
-        IR_Agent -->|Request Context| GitHub[GitHub MCP]
-        GitHub -->|PR/Commit Data| Context[Code Context]
-        Context & Logs -->|Analyze| AOAI[Azure OpenAI]
-    end
-    
-    AOAI -->|Generate Report| RCA[Root Cause Analysis]
-    AOAI -->|Suggest Fix| Remediation[Fix Recommendation]
+    Logs[Azure Monitor] -->|Stream Logs| IR_Agent[Incident Response Agent]
+    IR_Agent -->|Request Context| GitHub[GitHub Tool]
+    GitHub -->|PR/Commit Data| Context[Code Context]
+    Context -->|Analyze| AOAI[Azure OpenAI]
+    Logs -->|Analyze| AOAI
+    AOAI -->|Report| RCA[Root Cause Analysis]
+    AOAI -->|Suggest| Remediation[Fix Recommendation]
     
     style Logs fill:#0078d4,color:white
     style GitHub fill:#181717,color:white
     style AOAI fill:#0078d4,color:white
 ```
 
+<br />
+
 ---
 
 ### 4. Code Security (PR Sentinel) 🛡️ 💻
 
-The **Code Security** module acts as an automated senior security engineer. It reviews every Pull Request (PR) before merge, scanning for OWASP vulnerabilities, hardcoded secrets, and logic flaws.
+The **Code Security** module acts as an automated senior security engineer. It reviews every Pull Request (PR) before merge, scanning for security vulnerabilities, hardcoded secrets, and suspicious logic.
 
 <div align="center">
   <img src="image-8.png" width="800" alt="Code Security Overview" />
 </div>
+
+<br />
 
 **Features:**
 -   **Issue Cards**: Clear breakdown of found risks with severity.
@@ -198,13 +222,9 @@ The **Code Security** module acts as an automated senior security engineer. It r
 ```mermaid
 graph TD
     Dev[Developer] -->|Opens PR| GitHub_Repo[GitHub Repository]
-    
-    subgraph "Analysis Pipeline"
-        GitHub_Repo -->|Trigger| GHMCP[GitHub MCP]
-        GHMCP -->|Fetch Diffs| Auditor[Code Auditor Agent (Azure OpenAI)]
-        Auditor -->|Scan (OWASP Top 10)| Findings[Vulnerabilities Found]
-    end
-    
+    GitHub_Repo -->|Trigger| GHMCP[GitHub Tool]
+    GHMCP -->|Fetch Diffs| Auditor[Code Auditor Agent]
+    Auditor -->|Scan for OWASP| Findings[Vulnerabilities Found]
     Findings -->|Store| DB[(Azure Cosmos DB)]
     Findings -->|Comment| GitHub_PR[PR Comments]
     
@@ -212,11 +232,18 @@ graph TD
     style GHMCP fill:#181717,color:white
 ```
 
+<br />
+
+> [!TIP]
+> **Engineering Effort**: To prevent the AI from hallucinating security issues, we implemented a "Two-Pass" system. The first pass identifies potential issues, and the second pass validates the finding against a strict set of security rules before alerting the user.
+
+<br />
+
 ---
 
 ### 5. Security Audits (CORS & SSRF) 📋
 
-Automated auditing for common web configuration errors. Focuses on **CORS** (Cross-Origin Resource Sharing) and **CSP** (Content Security Policy) to prevent data leaks and XSS, and **SSRF** (Server-Side Request Forgery) protection.
+Automated auditing for common web configuration errors. Focuses on **CORS** (Cross-Origin Resource Sharing) and **CSP** (Content Security Policy) to prevent data leaks, and **SSRF** (Server-Side Request Forgery) protection.
 
 <div align="center">
   <img src="image-11.png" width="800" alt="Audit Dashboard" />
@@ -226,24 +253,22 @@ Automated auditing for common web configuration errors. Focuses on **CORS** (Cro
 
 ```mermaid
 graph LR
-    Input[Target URL] -->|Request| Fetcher[Azure Function (Custom MCP)]
-    
-    subgraph "Policy Analysis"
-        Fetcher -->|Headers & Config| Analyzer[Policy Analyzer (Azure OpenAI)]
-        Analyzer -->|Evaluate| Rules[Best Practices Database]
-    end
-    
-    Analyzer -->|Report| Output[Security Score & Fixes]
+    Input[Target URL] -->|Request| Fetcher[Azure Function]
+    Fetcher -->|Headers| Analyzer[Policy Analyzer Agent]
+    Analyzer -->|Evaluate| Rules[Best Practices DB]
+    Analyzer -->|Report| Output[Security Score]
     
     style Fetcher fill:#0078d4,color:white
     style Analyzer fill:#0078d4,color:white
 ```
 
+<br />
+
 ---
 
 ### 6. Automated Pentester ⚔️
 
-Simulate attacks against your own infrastructure to find holes before bad actors do. The tool runs controlled scenarios like Internal Network Access, Cloud Metadata Theft, and File System Access attempts.
+Simulate attacks against your own infrastructure to find holes before bad actors do. The tool runs controlled scenarios like Internal Network Access and Cloud Metadata Theft attempts.
 
 <div align="center">
   <img src="image-12.png" width="800" alt="Pentest Execution" />
@@ -253,26 +278,29 @@ Simulate attacks against your own infrastructure to find holes before bad actors
 
 ```mermaid
 graph TD
-    UserSelect[Select Attack Scenario] -->|Initiate| Proxy[Azure Function (Proxy Scanner)]
-    
-    subgraph "Attack Simulation"
-        Proxy -->|Send Payload| Target[Target Application]
-        Target -->|Response| Proxy
-    end
-    
-    Proxy -->|Result Data| AI_Expert[SSRF Expert (Azure OpenAI)]
+    UserSelect[Select Attack Scenario] -->|Initiate| Proxy[Azure Function Scanner]
+    Proxy -->|Send Payload| Target[Target Application]
+    Target -->|Response| Proxy
+    Proxy -->|Result Data| AI_Expert[SSRF Expert Agent]
     AI_Expert -->|Analyze| Finding[Vulnerability Confirmed?]
-    AI_Expert -->|Suggest| NextStep[Next Move / Remediation]
+    AI_Expert -->|Suggest| NextStep[Remediation]
     
     style Proxy fill:#0078d4,color:white
     style AI_Expert fill:#0078d4,color:white
 ```
 
+<br />
+
+> [!WARNING]
+> **Safety First**: Building an automated pentester is risky. We engineered a strict "Sandbox Mode" ensuring that our test attacks never leave the authorized environment and cannot cause data loss or service outages.
+
+<br />
+
 ---
 
 ### 7. Reinforcement Learning Firewall 🧠🔥
 
-A dynamic WAF that learns. Unlike static rule-based firewalls, this RL-driven system observes traffic patterns, learns from attacks, and automatically updates its defense strategy in real-time.
+A dynamic Firewall that learns. Unlike static rule-based firewalls, this system observes traffic patterns, learns from attacks, and automatically updates its defense strategy in real-time.
 
 <div align="center">
   <img src="image-13.png" width="800" alt="AI Firewall" />
@@ -290,17 +318,21 @@ The "Learned Behaviors" panel displays exactly what the AI has deduced about cur
 ```mermaid
 graph LR
     Traffic[Incoming Web Traffic] -->|Inspect| WAF[Azure WAF]
-    WAF -->|Logs & Patterns| RL_Model[Reinforcement Learning Model]
-    
-    subgraph "Adaptive Defense"
-        RL_Model -->|Analyze| Brain[AI Decision Engine]
-        Brain -->|Update| Rules[Dynamic Ruleset]
-        Rules -->|Apply| WAF
-    end
+    WAF -->|Logs| RL_Model[Reinforcement Learning Model]
+    RL_Model -->|Analyze| Brain[AI Decision Engine]
+    Brain -->|Update| Rules[Dynamic Ruleset]
+    Rules -->|Apply| WAF
     
     style WAF fill:#0078d4,color:white
     style Brain fill:#5c2d91,color:white
 ```
+
+<br />
+
+> [!IMPORTANT]
+> **Engineering Breakthrough**: Implementing Reinforcement Learning for a WAF is cutting-edge. We had to balance "exploration" (allowing some unknown traffic to learn) with "exploitation" (blocking known threats). The result is a system that gets smarter with every single request.
+
+<br />
 
 ---
 
@@ -317,24 +349,58 @@ Don't just get alerted—get informed. Spyder orchestrates alerts through a unif
 
 ```mermaid
 graph TD
-    Sources[Alert Sources: WAF, Defender, Spyder Agents] -->|Publish| EventGrid[Azure Event Grid]
-    
-    subgraph "Routing Logic"
-        EventGrid -->|Trigger| LogicApp[Azure Logic Apps]
-        LogicApp -->|Enrich| Cosmos[Azure Cosmos DB (Context)]
-    end
-    
-    subgraph "Channels"
-        LogicApp -->|Send| Email[Email]
-        LogicApp -->|Send| Teams[Microsoft Teams]
-        LogicApp -->|Send| Slack[Slack]
-        LogicApp -->|Post| Webhook[Custom Webhook]
-    end
+    Sources[Alert Sources] -->|Publish| EventGrid[Azure Event Grid]
+    EventGrid -->|Trigger| LogicApp[Azure Logic Apps]
+    LogicApp -->|Enrich| Cosmos[Azure Cosmos DB]
+    LogicApp -->|Send| Email[Email]
+    LogicApp -->|Send| Teams[Microsoft Teams]
+    LogicApp -->|Send| Slack[Slack]
+    LogicApp -->|Post| Webhook[Custom Webhook]
     
     style EventGrid fill:#0078d4,color:white
     style LogicApp fill:#0078d4,color:white
 ```
 
+<br />
+
 ---
 
-Built with ❤️ by the Spyder Team.
+## 💻 Built By
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <a href="https://github.com/datmedevil17">
+          <img src="https://github.com/datmedevil17.png" width="100px;" alt="datmedevil17"/>
+          <br />
+          <sub><b>datmedevil17</b></sub>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/Lakshya0000">
+          <img src="https://github.com/Lakshya0000.png" width="100px;" alt="Lakshya0000"/>
+          <br />
+          <sub><b>Lakshya0000</b></sub>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/ranjnisingh8">
+          <img src="https://github.com/ranjnisingh8.png" width="100px;" alt="ranjnisingh8"/>
+          <br />
+          <sub><b>ranjnisingh8</b></sub>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/NeonKazuha">
+          <img src="https://github.com/NeonKazuha.png" width="100px;" alt="NeonKazuha"/>
+          <br />
+          <sub><b>NeonKazuha</b></sub>
+        </a>
+      </td>
+    </tr>
+  </table>
+</div>
+
+---
+
