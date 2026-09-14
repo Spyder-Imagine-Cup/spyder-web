@@ -22,7 +22,7 @@ The visualizer shows you:
 #### Policy Overview
 - Current security policies configured for your application
 - Whether they're too strict (blocking legitimate traffic) or too loose (allowing potential attacks)
-- Visual indicators of policy strength (color-coded: green = good, yellow = needs attention, red = dangerous)
+- Visual indicators of policy strength (color-coded: green = good, yellow = needs attention, red = dangerous)#
 
 #### Request Flow Diagram
 An animated diagram that shows:
@@ -50,7 +50,7 @@ Each issue includes:
 
 SSRF (Server-Side Request Forgery) is an attack where hackers trick your server into accessing things it shouldn't. Imagine if someone called your office and convinced your receptionist to open the safe and read confidential documents over the phone - that's similar to what SSRF does to servers.
 
-### How the Pentester Works
+## How the Pentester Works
 
 This tool simulates attacks to test if your application is vulnerable:
 

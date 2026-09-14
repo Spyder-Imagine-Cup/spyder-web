@@ -38,11 +38,11 @@ export default function Home() {
               />
             </h1>
             <p className="text-3xl md:text-4xl lg:text-5xl text-gray-900 font-extrabold mb-6 tracking-tight">
-              Securing the Web  
+              Azure AI-Powered Security
             </p>
             <p className="text-lg md:text-xl text-gray-800 font-medium leading-relaxed mb-8">
-              See, trace, and stop attacks across your entire web infrastructure—in real time.
-              <br className="hidden md:block"/> Automated threat prevention for the modern web.
+              Autonomous threat prevention with Azure Agent & OpenAI.
+              <br className="hidden md:block"/> See, trace, and stop attacks across your entire web infrastructure—in real time.
             </p>
 
              {/* Moved Buttons Here */}
@@ -86,7 +86,7 @@ export default function Home() {
              {/* Security Features Grid - Floating over map */}
              <div className="w-full pointer-events-auto">
                 <div className="flex items-center gap-4 mb-8">
-                   <h2 className="text-3xl font-bold text-slate-900">Security Features</h2>
+                   <h2 className="text-3xl font-bold text-slate-900">AI Defense Grid</h2>
                    <div className="h-px flex-1 bg-gradient-to-r from-gray-900 to-transparent"></div>
                 </div>
                 <div className="bg-blue-50/50 backdrop-blur-md p-4 rounded-2xl border border-white/40 shadow-lg">

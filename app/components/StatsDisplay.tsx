@@ -160,10 +160,12 @@ function PixelGridTransition({
   );
 }
 
-function StatCard({
+export function StatCard({
   title,
   baseValue,
   incrementRate,
+  displayValue,
+  subtitle,
   children,
   infoContent,
   href,
@@ -172,6 +174,8 @@ function StatCard({
   title: string;
   baseValue?: number;
   incrementRate?: number;
+  displayValue?: React.ReactNode;
+  subtitle?: string;
   children?: React.ReactNode;
   infoContent?: string;
   href?: string;
@@ -181,16 +185,21 @@ function StatCard({
   const { value } = useAnimatedNumber(baseValue || 0, incrementRate || 0);
   
   const statsContent = (
-    <div className="bg-gray-alpha-100 p-3 md:p-4 w-full min-h-[100px] h-full">
+    <div className="bg-gray-alpha-100 p-3 md:p-4 w-full min-h-[100px] h-full flex flex-col justify-between">
       <div className="space-y-2">
         <h2 className="my-0 font-mono font-medium text-sm tracking-tight uppercase text-gray-1000 pr-6">
           {title}
         </h2>
-        {baseValue !== undefined && (
-          <div className="text-3xl md:text-4xl tracking-normal font-mono tabular-nums">
-            {formatNumber(value)}
-          </div>
+        
+        {/* Main Value Display: Priority to displayValue, else animated number */}
+        <div className="text-xl md:text-2xl tracking-tight font-mono font-bold text-gray-900 break-words">
+          {displayValue ? displayValue : (baseValue !== undefined ? formatNumber(value) : null)}
+        </div>
+        
+        {subtitle && (
+           <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">{subtitle}</p>
         )}
+
         {children}
       </div>
     </div>
@@ -246,89 +255,55 @@ function StatCard({
   );
 }
 
-function MetricRow({ label, baseValue, incrementRate, showRate = false }: { label: string; baseValue: number; incrementRate: number; showRate?: boolean }) {
-  const { value, rate } = useAnimatedNumber(baseValue, incrementRate);
-  
+function FeatureList({ features }: { features: string[] }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-3">
-      <h3 className="m-0 font-mono font-normal text-sm text-gray-900 uppercase">
-        {label}
-      </h3>
-      <div className="flex items-center gap-3 md:gap-4 text-right">
-        <div className="text-gray-1000 text-sm font-mono tabular-nums">
-          {formatNumber(value)}
-        </div>
-        {showRate && (
-          <div className="w-16 text-gray-900 text-right text-sm font-mono tabular-nums">
-            <span>{formatNumber(rate)}</span>
-            <span aria-label="per second">/s</span>
-          </div>
-        )}
-      </div>
-    </li>
+    <ul className="space-y-1 mt-2 list-none pl-0">
+      {features.map((feat, i) => (
+         <li key={i} className="flex items-start gap-2 text-xs text-gray-700 font-mono">
+            <span className="text-blue-600 font-bold">✓</span> {feat}
+         </li>
+      ))}
+    </ul>
   );
 }
 
 export function TotalRequests() {
-  const { value, rate } = useAnimatedNumber(stats.totalRequests, 450000);
-  
   return (
     <div className="space-y-3">
       <h2 className="my-0 font-sans font-bold text-xs tracking-wider uppercase text-gray-500">
-        Total requests
+        Platform Status
       </h2>
-      <div className="text-4xl md:text-5xl tracking-tight font-mono tabular-nums text-gray-900 font-bold">
-        {formatCompactNumber(value)}
+      <div className="flex items-center gap-4">
+        <div className="relative flex h-4 w-4 md:h-5 md:w-5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-4 w-4 md:h-5 md:w-5 bg-red-500"></span>
+        </div>
+        <div className="text-4xl md:text-5xl tracking-tight font-mono tabular-nums text-gray-900 font-bold">
+          LIVE
+        </div>
       </div>
       <div className="flex items-center gap-2 text-xs font-mono tabular-nums bg-green-100/50 w-fit px-2 py-1 rounded-full border border-green-200">
-        <span className="text-green-700 font-bold">▲ {formatNumber(rate)}/s</span>
-        <span className="text-green-800/70 uppercase tracking-wide text-[10px]">Live</span>
+        <span className="text-green-700 font-bold">● System Operational</span>
       </div>
     </div>
   );
 }
 
-function CountryRow({ country, incrementRate }: { country: typeof topCountries[0]; incrementRate: number }) {
-  const { value, rate } = useAnimatedNumber(country.requests, incrementRate);
-  
-  return (
-    <li className="flex items-center w-full md:w-fit justify-between md:justify-start">
-      <span aria-hidden="true" className="inline-block translate-y-[-2px] translate-x-[2px]">
-        <span style={{ color: country.color, opacity: 1 }}>■</span>
-      </span>
-      <div className="text-left">
-        <h3
-          className="inline-block my-0 font-medium text-[16px]"
-          style={{ color: country.color }}
-        >
-          &nbsp;{country.code}
-        </h3>
-      </div>
-      <div className="w-[16ch] text-right">
-        <span className="inline-flex tabular-nums font-mono font-medium text-gray-800">{formatCompactNumber(value)}</span>
-      </div>
-      <div className="w-[10ch] ml-auto text-right text-gray-500 text-xs">
-        <span>{formatCompactNumber(rate)}/s</span>
-      </div>
-    </li>
-  );
-}
-
-export function TopCountries({ limit = 7 }: { limit?: number }) {
-  const incrementRates = [160000, 24000, 19000, 17000, 15000, 15000, 14000];
+// ... existing TopCountries / RegionCount code can stay or be simplified ...
+// Simplifying TopCountries to just be a list of regions without fake counters
+export function TopCountries({ limit = 5 }: { limit?: number }) {
+  const regions = ["US East (N. Virginia)", "Europe (Frankfurt)", "Asia Pacific (Tokyo)", "US West (Oregon)", "South America (São Paulo)"];
   
   return (
     <div className="space-y-3">
       <h2 className="my-0 font-sans font-bold text-xs tracking-wider uppercase text-gray-500">
-        Top Protected Regions
+        Active Regions
       </h2>
-      <ul className="list-none pl-0 space-y-1">
-        {topCountries.slice(0, limit).map((country, index) => (
-          <CountryRow 
-            key={country.code} 
-            country={country} 
-            incrementRate={incrementRates[index] || 10000} 
-          />
+      <ul className="list-none pl-0 space-y-2">
+        {regions.slice(0, limit).map((region, index) => (
+          <li key={index} className="flex items-center gap-2 text-sm font-mono text-gray-800">
+             <span className="text-blue-500 text-[10px]">■</span> {region}
+          </li>
         ))}
       </ul>
     </div>
@@ -337,13 +312,10 @@ export function TopCountries({ limit = 7 }: { limit?: number }) {
 
 export function RegionCount() {
   return (
-    <div className="flex items-center w-full md:w-fit justify-between md:justify-start mt-2">
-      <span aria-hidden="true" className="inline-block translate-y-[-2px] translate-x-[2px]">
-        <span className="text-[10px]">▲</span>
-      </span>
+    <div className="flex items-center w-full md:w-fit justify-between md:justify-start mt-4 pt-4 border-t border-gray-200">
       <div className="text-left">
-        <span className="inline-block my-0 font-medium text-[16px] text-gray-900">&nbsp;19</span>
-        <span className="font-medium text-[16px] text-gray-900 tracking-tight">&nbsp;Vercel Regions</span>
+        <span className="font-medium text-sm text-gray-900 block">Infrastructure</span>
+        <span className="text-xs text-gray-500">Serving from 19 Global Edge Locations</span>
       </div>
     </div>
   );
@@ -354,116 +326,86 @@ export function StatsGrid() {
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
       <div className="flex flex-col gap-2">
         <StatCard
-          title="Threats Blocked"
-          baseValue={stats.firewallActions.systemBlocks + stats.firewallActions.customWafBlocks}
-          incrementRate={1200}
-          infoContent="The total number of requests explicitly blocked by the Web Application Firewall."
-          href="https://vercel.com/docs/security"
+          title="AI Threat Neutralization"
+          displayValue="Autonomous Agent"
+          subtitle="Web Archive & Defender"
+          infoContent="Attacks identified and neutralized by the 'Threat Hunter' Azure Agent using Web Archive and Defender for Cloud."
+          href="/attack-surface"
           className="flex-1 bg-white shadow-sm border border-gray-200"
         >
-          <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-gray-100">
-            <div>
-              <div className="text-xs uppercase tracking-wider text-gray-500 mb-1">DDoS Mitigation</div>
-              <div className="text-lg font-mono font-bold text-gray-900">
-                  {formatCompactNumber(stats.firewallActions.systemBlocks)}
-              </div>
-            </div>
-             <div>
-              <div className="text-xs uppercase tracking-wider text-gray-500 mb-1">Custom Rules</div>
-              <div className="text-lg font-mono font-bold text-gray-900">
-                  {formatCompactNumber(stats.firewallActions.customWafBlocks)}
-              </div>
-            </div>
-          </div>
+          <FeatureList features={[
+             "Historical Discovery via Web Archive",
+             "Automated Log Analysis",
+             "Zero-Day Pattern Recognition"
+          ]} />
         </StatCard>
+        
         <StatCard
-          title="AI Gateway"
-          infoContent="A unified interface for AI model requests with caching and rate limiting."
-          href="https://vercel.com/docs/ai"
+          title="Code Security Auditor"
+          displayValue="GitHub Integrated"
+          subtitle="OpenAI + GitHub MCP"
+          infoContent="Real-time vulnerability analysis of Pull Requests using GitHub MCP and Azure OpenAI ('Code Auditor')."
+          href="/code-security"
           className="flex-1"
         >
-          <ul className="space-y-0.5 list-none pl-0 mt-1">
-            <MetricRow label="Requests" baseValue={stats.aiGatewayRequests} incrementRate={95} />
-          </ul>
-           <div className="mt-2 pt-2 border-t border-gray-100">
-              <div className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">Cache Hit Rate</div>
-              <div className="text-base font-mono font-bold text-blue-600">84.2%</div>
-            </div>
+           <FeatureList features={[
+             "Auto-scans every Pull Request",
+             "OWASP Top 10 Vulnerabilities",
+             "Context-aware Fix Suggestions"
+          ]} />
         </StatCard>
       </div>
 
       <div className="flex flex-col gap-2">
         <StatCard
-          title="Firewall actions"
-          baseValue={stats.firewallActions.total}
-          incrementRate={29000}
-          infoContent="Vercel Firewall protects your applications from malicious traffic with automatic DDoS protection, bot management, and custom WAF rules."
-          href="https://vercel.com/docs/security"
+          title="Intelligent WAF"
+          displayValue="Adaptive Rules"
+          subtitle="Azure WAF Sync"
+          infoContent="Adaptive protection using Azure WAF updated with real-time 'Learned Behaviors' from the AI analysis engine."
+          href="/firewall"
           className="flex-1"
         >
-          <ul className="space-y-0.5 list-none pl-0 mt-2">
-            <MetricRow
-              label="System blocks"
-              baseValue={stats.firewallActions.systemBlocks}
-              incrementRate={5400}
-              showRate
-            />
-            <MetricRow
-              label="System challenges"
-              baseValue={stats.firewallActions.systemChallenges}
-              incrementRate={12300}
-              showRate
-            />
-            <MetricRow
-              label="Custom WAF blocks"
-              baseValue={stats.firewallActions.customWafBlocks}
-              incrementRate={1270}
-              showRate
-            />
-          </ul>
+           <FeatureList features={[
+             "Dynamic Rule Generation",
+             "Live Traffic Learning",
+             "Legacy WAF Rule Import",
+             "False Positive Reduction"
+          ]} />
         </StatCard>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <StatCard
-          title="Bot Management"
-          infoContent="Bot Management identifies and blocks malicious automated traffic while allowing legitimate bots through."
-          href="https://vercel.com/docs/security/bot-protection"
+          title="Identity & Bot Defense"
+          displayValue="Behavioral AI"
+          subtitle="Bot Detection"
+          infoContent="Advanced behavioral analysis distinguishing humans from AI bots using Azure Monitor and Pattern Recognition."
+          href="/audits"
           className="flex-1"
         >
-          <ul className="space-y-1 list-none pl-0 mt-2">
-            <MetricRow label="Bots blocked" baseValue={stats.botManagement.botsBlocked} incrementRate={1600} />
-            <MetricRow
-              label="Humans verified"
-              baseValue={stats.botManagement.humansVerified}
-              incrementRate={9300}
-            />
-          </ul>
-          <div className="mt-2 pt-2 border-t border-gray-100">
-              <div className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">Bot Traffic Rate</div>
-              <div className="text-base font-mono font-bold text-orange-600">
-                  {((stats.botManagement.botsBlocked / (stats.botManagement.botsBlocked + stats.botManagement.humansVerified)) * 100).toFixed(1)}%
-              </div>
-            </div>
+           <FeatureList features={[
+             "Pattern Recognition AI",
+             "Zero-Captcha Verification",
+             "Rate Limiting Optimization"
+          ]} />
+          <div className="mt-2 pt-2 border-t border-gray-100 flex justify-between items-center text-xs">
+              <span className="uppercase tracking-wider text-gray-500">Target Accuracy</span>
+              <span className="font-mono font-bold text-blue-600">99.9%</span>
+          </div>
         </StatCard>
         <StatCard
-          title="Edge Cache"
-          baseValue={stats.cacheHits}
-          incrementRate={5000}
-          infoContent="Requests served directly from the Edge Network cache."
-          href="https://vercel.com/docs/edge-network/caching"
+          title="Global Asset Search"
+          displayValue="Continuous Discovery"
+          subtitle="Cosmos DB + Bing"
+          infoContent="Continuous discovery of exposed assets and subdomains using Cosmos DB and Bing Search."
+          href="/attack-surface"
           className="flex-1 bg-white shadow-sm border border-gray-200"
         >
-           <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-gray-100">
-            <div>
-              <div className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">Hit Ratio</div>
-              <div className="text-base font-mono font-bold text-green-600">92.4%</div>
-            </div>
-             <div>
-              <div className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">DDoS Mitigation</div>
-              <div className="text-base font-mono font-bold text-blue-600">~41ms</div>
-            </div>
-          </div>
+           <FeatureList features={[
+             "Shadow IT Detection",
+             "Subdomain Enumeration",
+             "Exposed Port Scanning"
+          ]} />
         </StatCard>
       </div>
     </div>
