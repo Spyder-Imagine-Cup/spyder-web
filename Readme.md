@@ -69,7 +69,6 @@ graph TD
 
 <br />
 
-> [!NOTE]
 > **Engineering Effort**: We built a custom orchestration layer that allows these agents to "talk" to each other. For example, if the **Threat Hunter** finds a new server, it automatically notifies the **Vulnerability Analyst** to scan it, creating a unified defense loop without human intervention.
 
 <br />
@@ -106,7 +105,6 @@ graph LR
 
 <br />
 
-> [!TIP]
 > **The Challenge**: Reconciling public data (Bing) with private cloud data (Defender) is difficult because the data formats don't match. We engineered a normalization engine that maps messy public search results to structured Azure resource IDs, ensuring 100% accuracy in identification.
 
 <br />
@@ -149,7 +147,6 @@ graph TD
 
 <br />
 
-> [!NOTE]
 > **Engineering Insight**: We use **Azure AI Search** as a Vector Database. This allows us to search for vulnerabilities by *meaning* rather than just keywords. e.g., "Login bypass" finds relevant CVEs even if the descriptions don't use those exact words.
 
 <br />
@@ -234,7 +231,6 @@ graph TD
 
 <br />
 
-> [!TIP]
 > **Engineering Effort**: To prevent the AI from hallucinating security issues, we implemented a "Two-Pass" system. The first pass identifies potential issues, and the second pass validates the finding against a strict set of security rules before alerting the user.
 
 <br />
@@ -291,7 +287,6 @@ graph TD
 
 <br />
 
-> [!WARNING]
 > **Safety First**: Building an automated pentester is risky. We engineered a strict "Sandbox Mode" ensuring that our test attacks never leave the authorized environment and cannot cause data loss or service outages.
 
 <br />
@@ -329,7 +324,6 @@ graph LR
 
 <br />
 
-> [!IMPORTANT]
 > **Engineering Breakthrough**: Implementing Reinforcement Learning for a WAF is cutting-edge. We had to balance "exploration" (allowing some unknown traffic to learn) with "exploitation" (blocking known threats). The result is a system that gets smarter with every single request.
 
 <br />
