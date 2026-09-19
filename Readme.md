@@ -69,7 +69,7 @@ graph TD
 
 <br />
 
-> **Engineering Effort**: We built a custom orchestration layer that allows these agents to "talk" to each other. For example, if the **Threat Hunter** finds a new server, it automatically notifies the **Vulnerability Analyst** to scan it, creating a unified defense loop without human intervention.
+> ⚡ **Engineering Effort**: We built a custom orchestration layer that allows these agents to "talk" to each other. For example, if the **Threat Hunter** finds a new server, it automatically notifies the **Vulnerability Analyst** to scan it, creating a unified defense loop without human intervention.
 
 <br />
 
@@ -105,7 +105,7 @@ graph LR
 
 <br />
 
-> **The Challenge**: Reconciling public data (Bing) with private cloud data (Defender) is difficult because the data formats don't match. We engineered a normalization engine that maps messy public search results to structured Azure resource IDs, ensuring 100% accuracy in identification.
+> 🚩 **The Challenge**: Reconciling public data (Bing) with private cloud data (Defender) is difficult because the data formats don't match. We engineered a normalization engine that maps messy public search results to structured Azure resource IDs, ensuring 100% accuracy in identification.
 
 <br />
 
@@ -147,7 +147,7 @@ graph TD
 
 <br />
 
-> **Engineering Insight**: We use **Azure AI Search** as a Vector Database. This allows us to search for vulnerabilities by *meaning* rather than just keywords. e.g., "Login bypass" finds relevant CVEs even if the descriptions don't use those exact words.
+> 🧠 **Engineering Insight**: We use **Azure AI Search** as a Vector Database. This allows us to search for vulnerabilities by *meaning* rather than just keywords. e.g., "Login bypass" finds relevant CVEs even if the descriptions don't use those exact words.
 
 <br />
 
@@ -231,7 +231,7 @@ graph TD
 
 <br />
 
-> **Engineering Effort**: To prevent the AI from hallucinating security issues, we implemented a "Two-Pass" system. The first pass identifies potential issues, and the second pass validates the finding against a strict set of security rules before alerting the user.
+> 🛡️ **Engineering Effort**: To prevent the AI from hallucinating security issues, we implemented a "Two-Pass" system. The first pass identifies potential issues, and the second pass validates the finding against a strict set of security rules before alerting the user.
 
 <br />
 
@@ -287,7 +287,7 @@ graph TD
 
 <br />
 
-> **Safety First**: Building an automated pentester is risky. We engineered a strict "Sandbox Mode" ensuring that our test attacks never leave the authorized environment and cannot cause data loss or service outages.
+> 🔒 **Safety First**: Building an automated pentester is risky. We engineered a strict "Sandbox Mode" ensuring that our test attacks never leave the authorized environment and cannot cause data loss or service outages.
 
 <br />
 
@@ -324,7 +324,7 @@ graph LR
 
 <br />
 
-> **Engineering Breakthrough**: Implementing Reinforcement Learning for a WAF is cutting-edge. We had to balance "exploration" (allowing some unknown traffic to learn) with "exploitation" (blocking known threats). The result is a system that gets smarter with every single request.
+> 🚀 **Engineering Breakthrough**: Implementing Reinforcement Learning for a WAF is cutting-edge. We had to balance "exploration" (allowing some unknown traffic to learn) with "exploitation" (blocking known threats). The result is a system that gets smarter with every single request.
 
 <br />
 
@@ -356,6 +356,37 @@ graph TD
 ```
 
 <br />
+
+---
+
+## 🚀 Why Spyder Is Different
+
+Traditional security tools operate in silos: scanners find issues, firewalls block traffic, and humans stitch context together after incidents occur.
+
+Spyder unifies **discovery, reasoning, and response** into a single agentic system. Instead of reacting to alerts, Spyder:
+- Learns from live traffic using reinforcement learning
+- Reasons across code, infrastructure, and human behavior
+- Explains decisions with traceable evidence
+- Respects human oversight through explicit automation boundaries
+
+This makes Spyder a **decision intelligence platform**, not just a monitoring tool.
+
+---
+
+## ☁️ Microsoft Azure Integration
+
+Spyder is deeply integrated with Microsoft Azure services:
+
+| Capability | Azure Service Used |
+|----------|-------------------|
+| Agent Reasoning & NLP | Azure OpenAI |
+| Multi-Agent Orchestration | Azure AI Agent Service |
+| Threat Correlation & Logs | Microsoft Defender |
+| Vulnerability Intelligence Search | Azure AI Search |
+| Asset & State Storage | Azure Cosmos DB |
+| Secure Identity & Access | Microsoft Entra ID |
+
+This architecture ensures enterprise-grade security, scalability, and compliance.
 
 ---
 
