@@ -7,7 +7,7 @@ Spyder is a next-generation security platform that leverages Agentic AI to proac
 <br />
 
 <div align="center">
-  <img src="image-1.png" width="800" alt="Spyder Dashboard Overview" />
+  <img src="assets/image-1.png" width="800" alt="Spyder Dashboard Overview" />
 </div>
 
 <br />
@@ -116,7 +116,7 @@ graph LR
 Stay ahead of zero-day threats. This module tracks known vulnerabilities (CVEs) relevant to your stack and predicts which ones will be exploited before attackers use them. It acts as a "weather forecast" for cyber storms.
 
 <div align="center">
-  <img src="image-2.png" width="800" alt="Vulnerability Dashboard" />
+  <img src="assets/image-2.png" width="800" alt="Vulnerability Dashboard" />
 </div>
 
 <br />
@@ -128,7 +128,7 @@ We go beyond basic scores by integrating AI analysis of:
 -   **Exploit Availability**: How easy it is to break in.
 
 <div align="center">
-  <img src="image-3.png" width="800" alt="AI Risk Analysis" />
+  <img src="assets/image-3.png" width="800" alt="AI Risk Analysis" />
 </div>
 
 **Architecture Flow:**
@@ -158,7 +158,7 @@ graph TD
 When an attack happens, speed is everything. The Incident Response module visualizes the attack chain, the "Blast Radius" (what was hit), and provides AI-driven monitoring and Root Cause Analysis.
 
 <div align="center">
-  <img src="image-5.png" width="800" alt="Incident Dashboard" />
+  <img src="assets/image-5.png" width="800" alt="Incident Dashboard" />
 </div>
 
 <br />
@@ -169,8 +169,8 @@ When an attack happens, speed is everything. The Incident Response module visual
 -   **Timeline**: Step-by-step playback of the attack evolution.
 
 <div align="center">
-  <img src="image-6.png" width="400" alt="Blast Radius" />
-  <img src="image-7.png" width="400" alt="Code Trace" />
+  <img src="assets/image-6.png" width="400" alt="Blast Radius" />
+  <img src="assets/image-7.png" width="400" alt="Code Trace" />
 </div>
 
 **Architecture Flow:**
@@ -199,7 +199,7 @@ graph LR
 The **Code Security** module acts as an automated senior security engineer. It reviews every Pull Request (PR) before merge, scanning for security vulnerabilities, hardcoded secrets, and suspicious logic.
 
 <div align="center">
-  <img src="image-8.png" width="800" alt="Code Security Overview" />
+  <img src="assets/image-8.png" width="800" alt="Code Security Overview" />
 </div>
 
 <br />
@@ -210,8 +210,8 @@ The **Code Security** module acts as an automated senior security engineer. It r
 -   **Confidence Score**: AI-generated confidence metrics to reduce false positives.
 
 <div align="center">
-  <img src="image-9.png" width="400" alt="Issue Card" />
-  <img src="image-10.png" width="400" alt="Fix Recommendation" />
+  <img src="assets/image-9.png" width="400" alt="Issue Card" />
+  <img src="assets/image-10.png" width="400" alt="Fix Recommendation" />
 </div>
 
 **Architecture Flow:**
@@ -242,7 +242,7 @@ graph TD
 Automated auditing for common web configuration errors. Focuses on **CORS** (Cross-Origin Resource Sharing) and **CSP** (Content Security Policy) to prevent data leaks, and **SSRF** (Server-Side Request Forgery) protection.
 
 <div align="center">
-  <img src="image-11.png" width="800" alt="Audit Dashboard" />
+  <img src="assets/image-11.png" width="800" alt="Audit Dashboard" />
 </div>
 
 **Architecture Flow:**
@@ -267,7 +267,7 @@ graph LR
 Simulate attacks against your own infrastructure to find holes before bad actors do. The tool runs controlled scenarios like Internal Network Access and Cloud Metadata Theft attempts.
 
 <div align="center">
-  <img src="image-12.png" width="800" alt="Pentest Execution" />
+  <img src="assets/image-12.png" width="800" alt="Pentest Execution" />
 </div>
 
 **Architecture Flow:**
@@ -298,14 +298,14 @@ graph TD
 A dynamic Firewall that learns. Unlike static rule-based firewalls, this system observes traffic patterns, learns from attacks, and automatically updates its defense strategy in real-time.
 
 <div align="center">
-  <img src="image-13.png" width="800" alt="AI Firewall" />
+  <img src="assets/image-13.png" width="800" alt="AI Firewall" />
 </div>
 
 **The Learning Brain:**
 The "Learned Behaviors" panel displays exactly what the AI has deduced about current traffic, giving you explainable AI insights into why a request was blocked.
 
 <div align="center">
-  <img src="image-14.png" width="800" alt="AI Learned Behaviors" />
+  <img src="assets/image-14.png" width="800" alt="AI Learned Behaviors" />
 </div>
 
 **Architecture Flow:**
@@ -335,8 +335,8 @@ graph LR
 Don't just get alerted—get informed. Spyder orchestrates alerts through a unified pipeline to ensure the right people are notified on the right channel with the right context.
 
 <div align="center">
-  <img src="image-15.png" width="800" alt="Notification Settings" />
-  <img src="image-4.png" width="600" alt="Channels" />
+  <img src="assets/image-15.png" width="800" alt="Notification Settings" />
+  <img src="assets/image-4.png" width="600" alt="Channels" />
 </div>
 
 **Architecture Flow:**

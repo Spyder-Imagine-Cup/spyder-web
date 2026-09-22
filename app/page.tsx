@@ -1,9 +1,9 @@
 "use client";
 
-import MapContainer from "./components/MapContainer"
+import MapContainer from "../components/MapContainer"
 import Image from "next/image"
 import Link from "next/link"
-import { TotalRequests, TopCountries, RegionCount, StatsGrid } from "./components/StatsDisplay"
+import { TotalRequests, TopCountries, RegionCount, StatsGrid } from "../components/StatsDisplay"
 import { useState } from "react"
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard"
 

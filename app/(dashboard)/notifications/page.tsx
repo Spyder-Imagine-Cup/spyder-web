@@ -1,8 +1,8 @@
 "use client";
 
-import { alerts } from "./data";
-import AlertFeed from "./components/AlertFeed";
-import AlertStatsPanel from "./components/AlertStatsPanel";
+import { alerts } from "../../../components/data/notifications-data";
+import AlertFeed from "../../../components/AlertFeed";
+import AlertStatsPanel from "../../../components/AlertStatsPanel";
 import { Bell } from "lucide-react";
 
 export default function Notifications() {

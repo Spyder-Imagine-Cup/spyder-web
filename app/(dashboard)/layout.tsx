@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { Sidebar, SidebarBody, SidebarLink } from "../components/ui/sidebar";
+import { Sidebar, SidebarBody, SidebarLink } from "../../components/ui/sidebar";
 import {
   ArrowLeft,
   SquaresFour,
@@ -16,14 +16,11 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { cn } from "../lib/utils";
+import { cn } from "../../lib/utils";
 import Image from "next/image";
 
 const NavigationRail = () => {
-    // ... (unchanged)
-    // For brevity of replacement chunk, I will assume NavigationRail is stable or I can reuse previous chunk logic if I were rewriting file.
-    // However, replace_file_content requires context.
-    // I will target the imports first to add the new icons.
+ 
     return (
     <div className="h-full w-14 md:w-16 bg-slate-900 border-r border-slate-800 flex flex-col items-center py-4 justify-between z-50 flex-shrink-0">
       <div className="flex flex-col items-center gap-4">

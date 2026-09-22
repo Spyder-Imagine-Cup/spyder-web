@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from 'react';
-import { mockASMData } from './data';
-import AssetList from './components/AssetList';
-import AttackSurfaceGraph from './components/AttackSurfaceGraph';
-import AssetDetails from './components/AssetDetails';
+import { mockASMData } from '../../../components/data/attack-surface-data';
+import AssetList from '@/components/AssetList';
+import AttackSurfaceGraph from '@/components/AttackSurfaceGraph';
+import AssetDetails from '@/components/AssetDetails';
 import { Search, Info, LayoutTemplate, PanelLeftClose, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { incidentScenarios } from "./data";
-import AttackTimeline from "./components/AttackTimeline";
+import { incidentScenarios } from "../../../components/data/incidents-data";
+import AttackTimeline from "../../../components/AttackTimeline";
 import { Light as SyntaxHighlighter } from 'react-syntax-highlighter';
 import js from 'react-syntax-highlighter/dist/esm/languages/hljs/javascript';
 import { vs2015, githubGist } from 'react-syntax-highlighter/dist/esm/styles/hljs';

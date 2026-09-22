@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import ThreatMeter from "./components/ThreatMeter";
-import CVECards from "./components/CVECards";
-import AlertConfigurationPanel from "./components/AlertConfigurationPanel";
-import { mockCVEData, mockThreatStats } from "./data";
+import ThreatMeter from "../../../components/ThreatMeter";
+import CVECards from "../../../components/CVECards";
+import AlertConfigurationPanel from "../../../components/AlertConfigurationPanel";
+import { mockCVEData, mockThreatStats } from "../../../components/data/vulnerabilities-data";
 import { ShieldCheck, Calendar, Bell } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 

@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { evolutionScenarios } from "./data";
-import DecisionArena from "./components/DecisionArena";
-import IntelligenceStack from "./components/IntelligenceStack";
-import StaticPanel from "./components/StaticPanel";
-import NarrativeTimeline from "./components/NarrativeTimeline";
-import ImpactFeed from "./components/ImpactFeed";
-import LearnedBehaviors from "./components/LearnedBehaviors";
+import { evolutionScenarios } from "../../../components/data/firewall-data";
+import DecisionArena from "../../../components/DecisionArena";
+import IntelligenceStack from "../../../components/IntelligenceStack";
+import StaticPanel from "../../../components/StaticPanel";
+import NarrativeTimeline from "../../../components/NarrativeTimeline";
+import ImpactFeed from "../../../components/ImpactFeed";
+import LearnedBehaviors from "../../../components/LearnedBehaviors";
 import { ShieldAlert, ShieldCheck, Activity } from "lucide-react";
 
 export default function FirewallPage() {

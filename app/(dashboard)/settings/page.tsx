@@ -1,9 +1,9 @@
 "use client";
 
-import { settingsData } from "./data";
-import AutonomyControl from "./components/AutonomyControl";
-import ThresholdSettings from "./components/ThresholdSettings";
-import IntegrationsGrid from "./components/IntegrationsGrid";
+import { settingsData } from "../../../components/data/settings-data";
+import AutonomyControl from "../../../components/AutonomyControl";
+import ThresholdSettings from "../../../components/ThresholdSettings";
+import IntegrationsGrid from "../../../components/IntegrationsGrid";
 
 export default function Settings() {
   return (

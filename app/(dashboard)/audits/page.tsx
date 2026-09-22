@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import CorsCspDashboard from "./components/CorsCspDashboard";
-import SsrfDashboard from "./components/SsrfDashboard";
+import CorsCspDashboard from "@/components/CorsCspDashboard";
+import SsrfDashboard from "@/components/SsrfDashboard";
 import { ShieldAlert, Globe, Radio } from "lucide-react";
 
 export default function Audits() {

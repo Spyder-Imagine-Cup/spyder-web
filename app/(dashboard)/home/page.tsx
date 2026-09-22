@@ -7,15 +7,15 @@ import {
   humanRisk, 
   systemHealth, 
   threatFeed 
-} from "./data";
+} from "../../../components/data/home-data";
 
-import AIFirewallWidget from "./components/AIFirewallWidget";
-import AttackSurfaceCard from "./components/AttackSurfaceCard";
-import CodeRiskCard from "./components/CodeRiskCard";
-import HealthStrip from "./components/HealthStrip";
-import HumanRiskCard from "./components/HumanRiskCard";
-import PolicyTimeline from "./components/PolicyTimeline";
-import ThreatFeed from "./components/ThreatFeed";
+import AIFirewallWidget from "../../../components/AIFirewallWidget";
+import AttackSurfaceCard from "../../../components/AttackSurfaceCard";
+import CodeRiskCard from "../../../components/CodeRiskCard";
+import HealthStrip from "../../../components/HealthStrip";
+import HumanRiskCard from "../../../components/HumanRiskCard";
+import PolicyTimeline from "../../../components/PolicyTimeline";
+import ThreatFeed from "../../../components/ThreatFeed";
 
 export default function Home() {
   return (

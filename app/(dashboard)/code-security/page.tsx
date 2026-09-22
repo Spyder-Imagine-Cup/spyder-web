@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { prScenarios, SecurityIssue } from "./data";
-import FindingsList from "./components/FindingsList";
-import CodeContextPanel from "./components/CodeContextPanel";
+import { prScenarios, SecurityIssue } from "../../../components/data/code-security-data";
+import FindingsList from "../../../components/FindingsList";
+import CodeContextPanel from "../../../components/CodeContextPanel";
 import { GitPullRequest, GitBranch, Github, CheckCircle2, XCircle, AlertCircle, Shield, Play, Loader2, ChevronDown } from "lucide-react";
 
 export default function CodeSecurityPage() {
