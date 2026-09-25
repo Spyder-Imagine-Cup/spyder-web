@@ -20,7 +20,7 @@ Spyder connects a robust Next.js frontend with powerful Azure backend services. 
 
 ```mermaid
 graph TD
-    User[User / Dashboard] -->|Next.js Frontend| API[API Layer]
+    User[User / Dashboard] -->|Next.js Frontend| API[CISO Agent]
     
     API -->|Queries| CosmosDB[Azure Cosmos DB]
     API -->|Triggers| LA[Logic Apps]
