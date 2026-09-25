@@ -87,6 +87,10 @@ The **Threat Hunter** proactively maps your organization's attack surface. It do
 3.  **Verification**: Cross-references with Microsoft Defender for Cloud to see what is actually exposed.
 4.  **Cataloging**: Stores verified assets in Azure Cosmos DB for continuous monitoring.
 
+<div align="center">
+  <img src="assets/agent-threat-hunter.jpg" width="800" alt="Threat Hunter Agent Configuration" />
+</div>
+
 <br />
 
 ```mermaid
@@ -114,6 +118,12 @@ graph LR
 ### 2. Vulnerability Intelligence (CVEs) 🌪️
 
 Stay ahead of zero-day threats. This module tracks known vulnerabilities (CVEs) relevant to your stack and predicts which ones will be exploited before attackers use them. It acts as a "weather forecast" for cyber storms.
+
+<div align="center">
+  <img src="assets/agent-cve-analyst.jpg" width="800" alt="CVE Analyst Agent Configuration" />
+</div>
+
+<br />
 
 <div align="center">
   <img src="assets/image-2.png" width="800" alt="Vulnerability Dashboard" />
@@ -197,6 +207,12 @@ graph LR
 ### 4. Code Security (PR Sentinel) 🛡️ 💻
 
 The **Code Security** module acts as an automated senior security engineer. It reviews every Pull Request (PR) before merge, scanning for security vulnerabilities, hardcoded secrets, and suspicious logic.
+
+<div align="center">
+  <img src="assets/agent-code-auditor.jpg" width="800" alt="Code Auditor Agent Configuration" />
+</div>
+
+<br />
 
 <div align="center">
   <img src="assets/image-8.png" width="800" alt="Code Security Overview" />
