@@ -18,6 +18,12 @@ Spyder is a next-generation security platform that leverages Agentic AI to proac
 
 Spyder connects a robust Next.js frontend with powerful Azure backend services. The system utilizes specialized AI Agents that orchestrate various Microsoft services to deliver comprehensive security coverage.
 
+<div align="center">
+  <img src="assets/spyder-ciso-workflow.jpg" width="800" alt="CISO Orchestration Workflow" />
+</div>
+
+<br />
+
 ```mermaid
 graph TD
     User[User / Dashboard] -->|Next.js Frontend| API[CISO Agent]
