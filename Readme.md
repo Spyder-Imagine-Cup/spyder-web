@@ -26,17 +26,17 @@ Spyder connects a robust Next.js frontend with powerful Azure backend services. 
 
 ```mermaid
 graph TD
-    User[User / Dashboard] -->|Next.js Frontend| API[CISO Agent]
+    User["User / Dashboard"] -->|Next.js Frontend| API["CISO Agent"]
     
-    API -->|Queries| CosmosDB[Azure Cosmos DB]
-    API -->|Triggers| LA[Logic Apps]
+    API -->|Queries| CosmosDB["Azure Cosmos DB"]
+    API -->|Triggers| LA["Logic Apps"]
     
     subgraph "AI Agent Layer"
-        TH[Threat Hunter Agent]
-        VA[Vulnerability Analyst]
-        IR[Incident Responder]
-        CS[Code Security Agent]
-        PF[Pentest Framework]
+        TH["Threat Hunter Agent"]
+        VA["Vulnerability Analyst"]
+        IR["Incident Responder"]
+        CS["Code Security Agent"]
+        PF["Pentest Framework"]
     end
     
     API <--> TH
@@ -46,12 +46,12 @@ graph TD
     API <--> PF
 
     subgraph "Microsoft Services"
-        Bing[Bing Search Tool]
-        MDC[Microsoft Defender for Cloud]
-        AOAI[Azure OpenAI Service]
-        AIS[Azure AI Search]
-        Mon[Azure Monitor]
-        WAF[Azure WAF]
+        Bing["Bing Search Tool"]
+        MDC["Microsoft Defender for Cloud"]
+        AOAI["Azure OpenAI Service"]
+        AIS["Azure AI Search"]
+        Mon["Azure Monitor"]
+        WAF["Azure WAF"]
     end
 
     TH --> Bing
@@ -101,12 +101,12 @@ The **Threat Hunter** proactively maps your organization's attack surface. It do
 
 ```mermaid
 graph LR
-    Input[Target Domain] -->|Trigger| Agent[Threat Hunter Agent]
-    Agent -->|Search Query| Bing[Bing Search Tool]
-    Bing -->|Results| Subdomains[Discovered Subdomains]
-    Subdomains -->|Archive Check| WayBack[Web Archive]
-    Subdomains -->|Verify Assets| Defender[Microsoft Defender for Cloud API]
-    Defender -->|Confirmed Assets| AssetDB[(Azure Cosmos DB)]
+    Input["Target Domain"] -->|Trigger| Agent["Threat Hunter Agent"]
+    Agent -->|Search Query| Bing["Bing Search Tool"]
+    Bing -->|Results| Subdomains["Discovered Subdomains"]
+    Subdomains -->|Archive Check| WayBack["Web Archive"]
+    Subdomains -->|Verify Assets| Defender["Microsoft Defender for Cloud API"]
+    Defender -->|Confirmed Assets| AssetDB[("Azure Cosmos DB")]
     
     style Agent fill:#e81123,color:white
     style Bing fill:#0078d4,color:white
@@ -151,11 +151,11 @@ We go beyond basic scores by integrating AI analysis of:
 
 ```mermaid
 graph TD
-    Sources[CVE Feeds: NVD, GitHub] -->|Ingest| VectorDB[Azure AI Search]
-    VectorDB -->|Context| AOAI[Azure OpenAI]
-    UserStack[User Tech Stack] -->|Filter| AOAI
-    AOAI -->|Predict & Reason| Insight[AI Prediction & Context]
-    Insight -->|Match Found| Alert[Generation Alert]
+    Sources["CVE Feeds: NVD, GitHub"] -->|Ingest| VectorDB["Azure AI Search"]
+    VectorDB -->|Context| AOAI["Azure OpenAI"]
+    UserStack["User Tech Stack"] -->|Filter| AOAI
+    AOAI -->|Predict & Reason| Insight["AI Prediction & Context"]
+    Insight -->|Match Found| Alert["Generation Alert"]
     
     style AOAI fill:#0078d4,color:white
     style VectorDB fill:#5c2d91,color:white
@@ -193,13 +193,13 @@ When an attack happens, speed is everything. The Incident Response module visual
 
 ```mermaid
 graph LR
-    Logs[Azure Monitor] -->|Stream Logs| IR_Agent[Incident Response Agent]
-    IR_Agent -->|Request Context| GitHub[GitHub Tool]
-    GitHub -->|PR/Commit Data| Context[Code Context]
-    Context -->|Analyze| AOAI[Azure OpenAI]
+    Logs["Azure Monitor"] -->|Stream Logs| IR_Agent["Incident Response Agent"]
+    IR_Agent -->|Request Context| GitHub["GitHub Tool"]
+    GitHub -->|PR/Commit Data| Context["Code Context"]
+    Context -->|Analyze| AOAI["Azure OpenAI"]
     Logs -->|Analyze| AOAI
-    AOAI -->|Report| RCA[Root Cause Analysis]
-    AOAI -->|Suggest| Remediation[Fix Recommendation]
+    AOAI -->|Report| RCA["Root Cause Analysis"]
+    AOAI -->|Suggest| Remediation["Fix Recommendation"]
     
     style Logs fill:#0078d4,color:white
     style GitHub fill:#181717,color:white
@@ -240,12 +240,12 @@ The **Code Security** module acts as an automated senior security engineer. It r
 
 ```mermaid
 graph TD
-    Dev[Developer] -->|Opens PR| GitHub_Repo[GitHub Repository]
-    GitHub_Repo -->|Trigger| GHMCP[GitHub Tool]
-    GHMCP -->|Fetch Diffs| Auditor[Code Auditor Agent]
-    Auditor -->|Scan for OWASP| Findings[Vulnerabilities Found]
-    Findings -->|Store| DB[(Azure Cosmos DB)]
-    Findings -->|Comment| GitHub_PR[PR Comments]
+    Dev["Developer"] -->|Opens PR| GitHub_Repo["GitHub Repository"]
+    GitHub_Repo -->|Trigger| GHMCP["GitHub Tool"]
+    GHMCP -->|Fetch Diffs| Auditor["Code Auditor Agent"]
+    Auditor -->|Scan for OWASP| Findings["Vulnerabilities Found"]
+    Findings -->|Store| DB[("Azure Cosmos DB")]
+    Findings -->|Comment| GitHub_PR["PR Comments"]
     
     style Auditor fill:#0078d4,color:white
     style GHMCP fill:#181717,color:white
@@ -271,10 +271,10 @@ Automated auditing for common web configuration errors. Focuses on **CORS** (Cro
 
 ```mermaid
 graph LR
-    Input[Target URL] -->|Request| Fetcher[Azure Function]
-    Fetcher -->|Headers| Analyzer[Policy Analyzer Agent]
-    Analyzer -->|Evaluate| Rules[Best Practices DB]
-    Analyzer -->|Report| Output[Security Score]
+    Input["Target URL"] -->|Request| Fetcher["Azure Function"]
+    Fetcher -->|Headers| Analyzer["Policy Analyzer Agent"]
+    Analyzer -->|Evaluate| Rules["Best Practices DB"]
+    Analyzer -->|Report| Output["Security Score"]
     
     style Fetcher fill:#0078d4,color:white
     style Analyzer fill:#0078d4,color:white
@@ -296,12 +296,12 @@ Simulate attacks against your own infrastructure to find holes before bad actors
 
 ```mermaid
 graph TD
-    UserSelect[Select Attack Scenario] -->|Initiate| Proxy[Azure Function Scanner]
-    Proxy -->|Send Payload| Target[Target Application]
+    UserSelect["Select Attack Scenario"] -->|Initiate| Proxy["Azure Function Scanner"]
+    Proxy -->|Send Payload| Target["Target Application"]
     Target -->|Response| Proxy
-    Proxy -->|Result Data| AI_Expert[SSRF Expert Agent]
-    AI_Expert -->|Analyze| Finding[Vulnerability Confirmed?]
-    AI_Expert -->|Suggest| NextStep[Remediation]
+    Proxy -->|Result Data| AI_Expert["SSRF Expert Agent"]
+    AI_Expert -->|Analyze| Finding["Vulnerability Confirmed?"]
+    AI_Expert -->|Suggest| NextStep["Remediation"]
     
     style Proxy fill:#0078d4,color:white
     style AI_Expert fill:#0078d4,color:white
@@ -334,10 +334,10 @@ The "Learned Behaviors" panel displays exactly what the AI has deduced about cur
 
 ```mermaid
 graph LR
-    Traffic[Incoming Web Traffic] -->|Inspect| WAF[Azure WAF]
-    WAF -->|Logs| RL_Model[Reinforcement Learning Model]
-    RL_Model -->|Analyze| Brain[AI Decision Engine]
-    Brain -->|Update| Rules[Dynamic Ruleset]
+    Traffic["Incoming Web Traffic"] -->|Inspect| WAF["Azure WAF"]
+    WAF -->|Logs| RL_Model["Reinforcement Learning Model"]
+    RL_Model -->|Analyze| Brain["AI Decision Engine"]
+    Brain -->|Update| Rules["Dynamic Ruleset"]
     Rules -->|Apply| WAF
     
     style WAF fill:#0078d4,color:white
@@ -365,13 +365,13 @@ Don't just get alerted—get informed. Spyder orchestrates alerts through a unif
 
 ```mermaid
 graph TD
-    Sources[Alert Sources] -->|Publish| EventGrid[Azure Event Grid]
-    EventGrid -->|Trigger| LogicApp[Azure Logic Apps]
-    LogicApp -->|Enrich| Cosmos[Azure Cosmos DB]
-    LogicApp -->|Send| Email[Email]
-    LogicApp -->|Send| Teams[Microsoft Teams]
-    LogicApp -->|Send| Slack[Slack]
-    LogicApp -->|Post| Webhook[Custom Webhook]
+    Sources["Alert Sources"] -->|Publish| EventGrid["Azure Event Grid"]
+    EventGrid -->|Trigger| LogicApp["Azure Logic Apps"]
+    LogicApp -->|Enrich| Cosmos["Azure Cosmos DB"]
+    LogicApp -->|Send| Email["Email"]
+    LogicApp -->|Send| Teams["Microsoft Teams"]
+    LogicApp -->|Send| Slack["Slack"]
+    LogicApp -->|Post| Webhook["Custom Webhook"]
     
     style EventGrid fill:#0078d4,color:white
     style LogicApp fill:#0078d4,color:white
