@@ -2,7 +2,7 @@
 
 import { orgProfile } from "../../../components/data/profile-data";
 import OrgHeader from "../../../components/OrgHeader";
-import SecurityScorecard from "./components/SecurityScorecard";
+import SecurityScorecard from "../../../components/SecurityScorecard";
 import AccountabilityLog from "../../../components/AccountabilityLog";
 
 export default function Profile() {
