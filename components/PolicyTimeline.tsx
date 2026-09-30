@@ -17,7 +17,7 @@ export default function PolicyTimeline() {
        </div>
        
        <div className="flex-1 w-full relative overflow-hidden">
-           {/* Simple CSS-based Area Chart Mock */}
+           {/* Simple CSS-based Area Chart */}
            <div className="absolute inset-x-0 bottom-0 top-4 flex items-end justify-between px-2 gap-1">
                {[40, 60, 45, 70, 85, 60, 75, 90, 80, 65, 85, 95].map((h, i) => (
                    <div key={i} className="group relative w-full h-full flex flex-col justify-end">

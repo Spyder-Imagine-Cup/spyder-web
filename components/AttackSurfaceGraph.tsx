@@ -28,7 +28,7 @@ export default function AttackSurfaceGraph({ data, onNodeClick, selectedNodeId, 
         if (!node.discovered_at) return true; // Show visible if no date
         const date = new Date(node.discovered_at);
         const hoursDiff = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
-        if (timeline === '24h') return hoursDiff <= 48; // Relaxed for demo (mock data is static)
+        if (timeline === '24h') return hoursDiff <= 48; // Relaxed for demo (sample data is static)
         if (timeline === '7d') return hoursDiff <= 24 * 7;
         return true;
     };

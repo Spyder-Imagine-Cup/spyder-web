@@ -14,7 +14,7 @@ export default function Step3Integrations({ data, updateData }: Step3Props) {
   
   const handleGithubConnect = () => {
     setIsAuthenticating(true);
-    // Mock Auth Delay
+    // Auth Delay Simulation
     setTimeout(() => {
         setIsAuthenticating(false);
         updateData({ 

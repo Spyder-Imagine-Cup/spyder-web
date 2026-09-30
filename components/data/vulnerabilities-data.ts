@@ -22,7 +22,7 @@ export interface CVE {
   trend: 'increasing' | 'stable' | 'decreasing'; // [NEW] Time sensitivity
 }
 
-export const mockCVEData: CVE[] = [
+export const sampleCVEData: CVE[] = [
   {
     id: "cve-1",
     cve_id: "CVE-2024-32791",
@@ -147,7 +147,7 @@ export interface ThreatStats {
   label?: string;
 }
 
-export const mockThreatStats: ThreatStats = {
+export const sampleThreatStats: ThreatStats = {
   score: 72,
   level: 'High',
   confidence: '85% (High)',

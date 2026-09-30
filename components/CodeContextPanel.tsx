@@ -66,8 +66,8 @@ export default function CodeContextPanel({ issue }: CodeContextPanelProps) {
                         startingLineNumber={issue.line - 2} // Approximate context window
                         wrapLines={true}
                         lineProps={(line) => {
-                             // Assuming mock data has exact lines, we highlight the middle one or search content
-                             // Mock data `line` is the vulnerable line
+                             // Assuming sample data has exact lines, we highlight the middle one or search content
+                             // Sample data `line` is the vulnerable line
                              // Logic here implies the code snippet matches the line number
                              return {
                                  style: { display: 'block', backgroundColor: line === 3 ? (theme === 'dark' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(254, 202, 202, 0.4)') : undefined }

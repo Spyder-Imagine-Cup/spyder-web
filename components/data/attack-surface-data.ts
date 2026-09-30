@@ -67,7 +67,7 @@ export interface ASMData {
   };
 }
 
-export const mockASMData: ASMData = {
+export const sampleASMData: ASMData = {
   metadata: {
     organization: "Acme Corp",
     environment: "Production",

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { prScenarios, SecurityIssue } from "../../../components/data/code-security-data";
 import FindingsList from "../../../components/FindingsList";
 import CodeContextPanel from "../../../components/CodeContextPanel";
-import { GitPullRequest, GitBranch, Github, CheckCircle2, XCircle, AlertCircle, Shield, Play, Loader2, ChevronDown } from "lucide-react";
+import { GitPullRequest, GitBranch, Github, CheckCircle2, XCircle, AlertCircle, Shield, Play, Loader2, ChevronDown, Sparkles, Radar } from "lucide-react";
 
 export default function CodeSecurityPage() {
   const [activeScenario, setActiveScenario] = useState(prScenarios[0]);
@@ -12,10 +12,33 @@ export default function CodeSecurityPage() {
   
   const [isScanning, setIsScanning] = useState(false);
   const [isRequesting, setIsRequesting] = useState(false);
+  const [aiResponse, setAiResponse] = useState<string | null>(null);
+  const [repoInput, setRepoInput] = useState('');
 
-  const handleScan = () => {
+  const handleScan = async () => {
+    if (!repoInput.trim()) {
+      // Use current scenario's repo if no input
       setIsScanning(true);
       setTimeout(() => setIsScanning(false), 2000);
+      return;
+    }
+    
+    setIsScanning(true);
+    setAiResponse(null);
+    
+    try {
+      const res = await fetch('/api/data/code-security', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ repoUrl: repoInput }),
+      });
+      const data = await res.json();
+      setAiResponse(data.source === 'ai' ? data.data : `[Database] Found ${data.data?.length || 0} scenarios`);
+    } catch (error) {
+      setAiResponse('Scan failed. Please try again.');
+    } finally {
+      setIsScanning(false);
+    }
   };
   
   const handleRequest = () => {
@@ -96,14 +119,29 @@ export default function CodeSecurityPage() {
                  
                  <div className="h-8 w-px bg-slate-200 dark:bg-slate-800"></div>
 
+                 {/* AI Scan Input */}
+                 <div className="flex items-center gap-2">
+                   <div className="relative">
+                     <Radar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-purple-500" />
+                     <input
+                       type="text"
+                       value={repoInput}
+                       onChange={(e) => setRepoInput(e.target.value)}
+                       onKeyDown={(e) => e.key === 'Enter' && handleScan()}
+                       placeholder="github.com/org/repo..."
+                       className="h-10 pl-10 pr-4 text-sm bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-xl w-52 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all placeholder-purple-400"
+                     />
+                   </div>
+                 </div>
+
                  <div className="flex gap-3">
                      <button 
                         onClick={handleScan}
                         disabled={isScanning}
-                        className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center gap-2 disabled:opacity-70"
+                        className="px-4 py-2 text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 border border-purple-600 rounded-lg transition-all shadow-lg shadow-purple-500/20 flex items-center gap-2 disabled:opacity-70"
                      >
-                        {isScanning ? <Loader2 size={16} className="animate-spin" /> : <Shield size={16} />}
-                        {isScanning ? 'Scanning...' : 'Re-run Scan'}
+                        {isScanning ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+                        {isScanning ? 'Scanning...' : 'AI Scan'}
                      </button>
                       <button 
                         onClick={handleRequest}

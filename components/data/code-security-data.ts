@@ -256,5 +256,5 @@ export const prScenarios: PRScenario[] = [
 ];
 
 // Backwards compatibility helpers
-export const mockPRContext = prScenarios[0].context;
-export const mockSecurityIssues = prScenarios[0].issues;
+export const samplePRContext = prScenarios[0].context;
+export const sampleSecurityIssues = prScenarios[0].issues;

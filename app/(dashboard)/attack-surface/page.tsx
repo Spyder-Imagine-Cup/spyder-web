@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from 'react';
-import { mockASMData } from '../../../components/data/attack-surface-data';
+import { sampleASMData } from '../../../components/data/attack-surface-data';
 import AssetList from '@/components/AssetList';
 import AttackSurfaceGraph from '@/components/AttackSurfaceGraph';
 import AssetDetails from '@/components/AssetDetails';
-import { Search, Info, LayoutTemplate, PanelLeftClose, PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { Search, Info, LayoutTemplate, PanelLeftClose, PanelRightClose, PanelRightOpen, Radar, Loader2, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function AttackSurface() {
   // Default to api.company.com (sub-1)
-  const initialNode = mockASMData.subdomains.find(s => s.id === 'sub-1');
+  const initialNode = sampleASMData.subdomains.find(s => s.id === 'sub-1');
   const [selectedNodeId, setSelectedNodeId] = useState<string | undefined>('sub-1');
   const [selectedNode, setSelectedNode] = useState<any>(initialNode ? { ...initialNode, group: 'subdomain' } : null);
   
@@ -19,28 +19,54 @@ export default function AttackSurface() {
   const [timeline, setTimeline] = useState('all');
 
   const [searchQuery, setSearchQuery] = useState('');
+  
+  // AI Scan State
+  const [targetDomain, setTargetDomain] = useState('');
+  const [isScanning, setIsScanning] = useState(false);
+  const [aiResponse, setAiResponse] = useState<string | null>(null);
+
+  const handleAIScan = async () => {
+    if (!targetDomain.trim()) return;
+    setIsScanning(true);
+    setAiResponse(null);
+    
+    try {
+      const res = await fetch('/api/data/attack-surface', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain: targetDomain }),
+      });
+      const data = await res.json();
+      setAiResponse(data.source === 'ai' ? data.data : `[Database Fallback] ${JSON.stringify(data.data?.metadata || {})}`);
+    } catch (error) {
+      setAiResponse('Scan failed. Please try again.');
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
 
   // Smart Filtering to preserve hierarchy
   const q = searchQuery.toLowerCase();
   
   // 1. Find matching sub-items first
-  const matchingServices = mockASMData.services.filter(s => s.name.toLowerCase().includes(q));
-  const matchingPorts = mockASMData.ports.filter(p => 
+  const matchingServices = sampleASMData.services.filter(s => s.name.toLowerCase().includes(q));
+  const matchingPorts = sampleASMData.ports.filter(p => 
     p.port.toString().includes(q) || 
     p.protocol.toLowerCase().includes(q) || 
     matchingServices.some(s => s.port_id === p.id)
   );
-  const matchingSubdomains = mockASMData.subdomains.filter(s => 
+  const matchingSubdomains = sampleASMData.subdomains.filter(s => 
     s.name.toLowerCase().includes(q) || 
     matchingPorts.some(p => p.subdomain_id === s.id)
   );
-  const matchingDomains = mockASMData.domains.filter(d => 
+  const matchingDomains = sampleASMData.domains.filter(d => 
     d.name.toLowerCase().includes(q) || 
     matchingSubdomains.some(s => s.domain_id === d.id)
   );
 
   const filteredData = {
-    ...mockASMData,
+    ...sampleASMData,
     domains: matchingDomains,
     subdomains: matchingSubdomains,
     ports: matchingPorts,
@@ -59,10 +85,10 @@ export default function AttackSurface() {
     // Actually if it's not in the list, we can't click it? 
     // Let's stick to full data lookup.
     let node = null;
-    if (type === 'domain') node = mockASMData.domains.find(d => d.id === id);
-    else if (type === 'subdomain') node = mockASMData.subdomains.find(s => s.id === id);
-    else if (type === 'port') node = mockASMData.ports.find(p => p.id === id);
-    else if (type === 'service') node = mockASMData.services.find(s => s.id === id);
+    if (type === 'domain') node = sampleASMData.domains.find(d => d.id === id);
+    else if (type === 'subdomain') node = sampleASMData.subdomains.find(s => s.id === id);
+    else if (type === 'port') node = sampleASMData.ports.find(p => p.id === id);
+    else if (type === 'service') node = sampleASMData.services.find(s => s.id === id);
     
     if (node) setSelectedNode({ ...node, group: type }); 
     else if (!id) setSelectedNode(null); 
@@ -104,8 +130,8 @@ export default function AttackSurface() {
         <div className="flex items-center gap-2 text-sm">
             <span className="text-slate-500 font-medium">Context:</span>
             <span className="font-semibold bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1 rounded-md flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                {mockASMData.metadata.organization}
-                <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded ml-1">{mockASMData.metadata.environment}</span>
+                {sampleASMData.metadata.organization}
+                <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded ml-1">{sampleASMData.metadata.environment}</span>
             </span>
         </div>
 
@@ -129,10 +155,37 @@ export default function AttackSurface() {
                 </div>
              </div>
              
+             {/* AI Scan Input */}
+             <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Radar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-purple-500" />
+                  <input
+                    type="text"
+                    value={targetDomain}
+                    onChange={(e) => setTargetDomain(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleAIScan()}
+                    placeholder="Enter domain to scan..."
+                    className="h-10 pl-10 pr-4 text-sm bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-xl w-64 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all placeholder-purple-400"
+                  />
+                </div>
+                <button
+                  onClick={handleAIScan}
+                  disabled={isScanning || !targetDomain.trim()}
+                  className="h-10 px-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold rounded-xl shadow-lg shadow-purple-500/20 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                >
+                  {isScanning ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-4 h-4" />
+                  )}
+                  AI Scan
+                </button>
+             </div>
+             
              <div className="flex items-center gap-3 border border-slate-200 dark:border-slate-800 rounded-xl p-1.5 bg-slate-50 dark:bg-slate-900 shadow-sm">
                 <div className="text-xs font-semibold text-slate-500 px-2 uppercase tracking-wide">Risk Score</div>
                 <div className="text-lg font-black text-white bg-red-600 px-3 py-0.5 rounded-lg shadow-red-600/20 shadow-md">
-                    {mockASMData.metadata.risk_score}
+                    {sampleASMData.metadata.risk_score}
                 </div>
              </div>
 
@@ -181,7 +234,7 @@ export default function AttackSurface() {
         {/* Center Pane: Graph */}
         <div className="flex-1 bg-slate-100 dark:bg-slate-950/50 p-6 relative min-w-0">
             <AttackSurfaceGraph 
-                data={mockASMData} // Graph can show full context, or we can filter it too. Let's keep graph full for context.
+                data={sampleASMData} // Graph can show full context, or we can filter it too. Let's keep graph full for context.
                 onNodeClick={handleGraphClick}
                 selectedNodeId={selectedNodeId}
                 timeline={timeline}

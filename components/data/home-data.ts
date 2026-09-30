@@ -28,7 +28,7 @@ export interface AIState {
   mode: 'autonomous' | 'supervised' | 'learning';
   confidence: number; // 0-100
   activeRules: number;
-  learningRate: number; // mock metric
+  learningRate: number; // AI learning rate metric
 }
 
 export interface CodeRiskMetrics {

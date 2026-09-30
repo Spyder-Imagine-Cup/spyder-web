@@ -11,12 +11,14 @@ import { useRouter } from "next/navigation";
 interface OnboardingWizardProps {
   isOpen: boolean;
   onClose: () => void;
+  userId?: string | null;
 }
 
-export default function OnboardingWizard({ isOpen, onClose }: OnboardingWizardProps) {
+export default function OnboardingWizard({ isOpen, onClose, userId }: OnboardingWizardProps) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     companyName: "",
     cisoName: "",
@@ -31,7 +33,7 @@ export default function OnboardingWizard({ isOpen, onClose }: OnboardingWizardPr
 
   if (!isOpen) return null;
 
-  const updateData = (newData: any) => {
+  const updateData = (newData: Partial<typeof formData>) => {
     setFormData(prev => ({ ...prev, ...newData }));
   };
 
@@ -45,9 +47,39 @@ export default function OnboardingWizard({ isOpen, onClose }: OnboardingWizardPr
 
   const handleSubmit = async () => {
     setIsLoading(true);
-    // Simulate setup delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    router.push("/home");
+    setError("");
+
+    try {
+      // Get userId from props or localStorage
+      const currentUserId = userId || localStorage.getItem("userId");
+      
+      if (!currentUserId) {
+        throw new Error("Please log in to complete setup");
+      }
+
+      // Send onboarding data to API
+      const res = await fetch("/api/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: currentUserId,
+          ...formData,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to save onboarding data");
+      }
+
+      // Navigate to dashboard
+      router.push("/home");
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "An error occurred";
+      setError(errorMessage);
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -106,6 +138,20 @@ export default function OnboardingWizard({ isOpen, onClose }: OnboardingWizardPr
                 {step === 3 && (
                     <Step3Integrations key="step3" data={formData} updateData={updateData} />
                 )}
+            </AnimatePresence>
+
+            {/* Error Message */}
+            <AnimatePresence>
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400 text-sm font-medium"
+                >
+                  {error}
+                </motion.div>
+              )}
             </AnimatePresence>
         </div>
 

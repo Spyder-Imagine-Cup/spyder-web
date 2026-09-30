@@ -327,4 +327,4 @@ export const incidentScenarios: IncidentReplayData[] = [
   }
 ];
 
-export const mockIncidentData = incidentScenarios[0]; // Default export for backwards compatibility
+export const sampleIncidentData = incidentScenarios[0]; // Default export for backwards compatibility

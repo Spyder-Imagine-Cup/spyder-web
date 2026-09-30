@@ -4,20 +4,45 @@ import { useState } from "react";
 import ThreatMeter from "../../../components/ThreatMeter";
 import CVECards from "../../../components/CVECards";
 import AlertConfigurationPanel from "../../../components/AlertConfigurationPanel";
-import { mockCVEData, mockThreatStats } from "../../../components/data/vulnerabilities-data";
-import { ShieldCheck, Calendar, Bell } from "lucide-react";
+import { sampleCVEData, sampleThreatStats } from "../../../components/data/vulnerabilities-data";
+import { ShieldCheck, Calendar, Bell, Search, Loader2, Sparkles } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 
 export default function VulnerabilitiesPage() {
   const [isAlertPanelOpen, setIsAlertPanelOpen] = useState(false);
   const [dateFilter, setDateFilter] = useState<'all' | '30d'>('all');
+  
+  // AI Search State
+  const [cveQuery, setCveQuery] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
+  const [aiResponse, setAiResponse] = useState<string | null>(null);
+
+  const handleAISearch = async () => {
+    if (!cveQuery.trim()) return;
+    setIsSearching(true);
+    setAiResponse(null);
+    
+    try {
+      const res = await fetch('/api/data/vulnerabilities', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: cveQuery }),
+      });
+      const data = await res.json();
+      setAiResponse(data.source === 'ai' ? data.data : `[Database] Found ${data.data?.cves?.length || 0} matching CVEs`);
+    } catch (error) {
+      setAiResponse('Search failed. Please try again.');
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
   // Filter CVEs
-  const filteredCVEs = mockCVEData.filter(cve => {
+  const filteredCVEs = sampleCVEData.filter(cve => {
       if (dateFilter === 'all') return true;
       // Simple logic: if 'first_seen' contains 'hour' or 'day', it's recent. 
       // If 'week', check if < 4 weeks. 'month', 'year' -> exclude.
-      // Mock data has '2 days ago', '4 hours ago', '1 week ago', '6 days ago'.
+      // Sample data has '2 days ago', '4 hours ago', '1 week ago', '6 days ago'.
       // All fit within 30 days except maybe old ones?
       // Let's just exclude 'month' and 'year' for the '30d' filter logic as a heuristic.
       const t = cve.first_seen.toLowerCase();
@@ -36,7 +61,34 @@ export default function VulnerabilitiesPage() {
            </h1>
            <p className="text-slate-500 mt-1 font-medium">Pre-exploit risk reasoning and threat forecasting.</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-3 items-center">
+             {/* AI CVE Search */}
+             <div className="flex items-center gap-2">
+               <div className="relative">
+                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-purple-500" />
+                 <input
+                   type="text"
+                   value={cveQuery}
+                   onChange={(e) => setCveQuery(e.target.value)}
+                   onKeyDown={(e) => e.key === 'Enter' && handleAISearch()}
+                   placeholder="Search CVE or software..."
+                   className="h-10 pl-10 pr-4 text-sm bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-xl w-56 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all placeholder-purple-400"
+                 />
+               </div>
+               <button
+                 onClick={handleAISearch}
+                 disabled={isSearching || !cveQuery.trim()}
+                 className="h-10 px-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold rounded-xl shadow-lg shadow-purple-500/20 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+               >
+                 {isSearching ? (
+                   <Loader2 className="w-4 h-4 animate-spin" />
+                 ) : (
+                   <Sparkles className="w-4 h-4" />
+                 )}
+                 AI Search
+               </button>
+             </div>
+             
              <button 
                 onClick={() => setDateFilter(prev => prev === 'all' ? '30d' : 'all')}
                 className={`flex items-center gap-2 px-4 py-2 border rounded-lg text-sm font-medium transition-colors ${
@@ -65,10 +117,10 @@ export default function VulnerabilitiesPage() {
                 {/* Left: Threat Meter */}
                 <div className="space-y-6">
                     <ThreatMeter 
-                        score={mockThreatStats.score} 
-                        level={mockThreatStats.level} 
-                        confidence={mockThreatStats.confidence} 
-                        label={mockThreatStats.label} 
+                        score={sampleThreatStats.score} 
+                        level={sampleThreatStats.level} 
+                        confidence={sampleThreatStats.confidence} 
+                        label={sampleThreatStats.label} 
                     />
                     
                     {/* Additional Stats */}
@@ -76,7 +128,7 @@ export default function VulnerabilitiesPage() {
                         <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-green-500/10 to-transparent rounded-bl-3xl"></div>
                         <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">Total Analysed</h3>
                         <div className="text-4xl font-black text-slate-900 dark:text-white mb-2">
-                            {filteredCVEs.length < mockCVEData.length ? filteredCVEs.length : '1,402'}
+                            {filteredCVEs.length < sampleCVEData.length ? filteredCVEs.length : '1,402'}
                         </div>
                         <div className="text-xs font-semibold text-green-600 flex items-center gap-1 bg-green-50 dark:bg-green-900/20 w-fit px-2 py-1 rounded-full">
                             +12 new today
