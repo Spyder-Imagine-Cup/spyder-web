@@ -4,47 +4,40 @@ import MapContainer from "../components/MapContainer"
 import Image from "next/image"
 import { TotalRequests, TopCountries, RegionCount, StatsGrid } from "../components/StatsDisplay"
 import { useState, useEffect } from "react"
-import OnboardingWizard from "@/components/onboarding/OnboardingWizard"
 import AuthModal from "@/components/auth/AuthModal"
 import { useRouter } from "next/navigation"
-import { LogIn, UserPlus } from "lucide-react"
+import { LogIn } from "lucide-react"
 
 export default function Home() {
   const router = useRouter();
-  const [showOnboarding, setShowOnboarding] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [userId, setUserId] = useState<string | null>(null);
 
-  // Check for existing session on mount
   useEffect(() => {
-    const storedUserId = localStorage.getItem("userId");
-    if (storedUserId) {
-      setUserId(storedUserId);
-    }
+    let active = true;
+    const check = () => fetch("/api/auth/session", { cache: "no-store" }).then(res => res.json()).then(data => {
+      if (active) {
+        setUserId(data.session?.email ?? null);
+        if (new URLSearchParams(window.location.search).has("authError")) setShowAuthModal(true);
+      }
+    }).catch(() => {});
+    check();
+    window.addEventListener("focus", check);
+    return () => { active = false; window.removeEventListener("focus", check); };
   }, []);
 
-  const handleAuthSuccess = (newUserId: string, onboardingCompleted: boolean) => {
-    setUserId(newUserId);
+  const handleAuthSuccess = (email: string) => {
+    setUserId(email);
     setShowAuthModal(false);
-    
-    if (onboardingCompleted) {
-      // User has completed onboarding, go to dashboard
-      router.push("/home");
-    } else {
-      // New user, show onboarding
-      setShowOnboarding(true);
-    }
+    router.push("/home");
+    router.refresh();
   };
 
-  const handleOpenAuth = (mode: "login" | "signup") => {
-    setAuthMode(mode);
-    setShowAuthModal(true);
-  };
+  const handleOpenAuth = () => setShowAuthModal(true);
 
-  const handleLogout = () => {
-    localStorage.removeItem("userId");
-    setUserId(null);
+  const handleLogout = async () => {
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+    if (response.ok) { setUserId(null); router.refresh(); }
   };
 
   return (
@@ -62,13 +55,6 @@ export default function Home() {
         onSuccess={handleAuthSuccess}
       />
 
-      {/* Onboarding Wizard Modal */}
-      <OnboardingWizard 
-        isOpen={showOnboarding} 
-        onClose={() => setShowOnboarding(false)}
-        userId={userId}
-      />
-
       {/* Main Content */}
       <div className="relative z-20 w-full h-full flex flex-col p-6 md:p-8 lg:p-12">
         
@@ -82,22 +68,13 @@ export default function Home() {
               Logout
             </button>
           ) : (
-            <>
               <button 
-                onClick={() => handleOpenAuth("login")}
+                onClick={() => handleOpenAuth()}
                 className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-lg hover:bg-white transition-colors shadow-sm"
               >
                 <LogIn size={16} />
                 Login
               </button>
-              <button 
-                onClick={() => handleOpenAuth("signup")}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-md shadow-blue-500/20"
-              >
-                <UserPlus size={16} />
-                Sign Up
-              </button>
-            </>
           )}
         </div>
 
@@ -133,14 +110,14 @@ export default function Home() {
                   </button>
                 ) : (
                   <button 
-                    onClick={() => handleOpenAuth("signup")}
+                    onClick={() => handleOpenAuth()}
                     className="px-6 py-3 bg-blue-700 text-white font-bold rounded-lg hover:bg-blue-800 transition-all shadow-md hover:shadow-lg text-base"
                   >
-                    Get Started Free
+                    Login
                   </button>
                 )}
-                <button className="px-6 py-3 border-2 border-blue-800 text-blue-800 font-bold rounded-lg hover:bg-white/50 transition-colors text-base">
-                  Explore Live Demo
+                <button onClick={() => userId ? router.push("/home") : handleOpenAuth()} className="px-6 py-3 border-2 border-blue-800 text-blue-800 font-bold rounded-lg hover:bg-white/50 transition-colors text-base">
+                  Explore Dashboard
                 </button>
              </div>
           </div>

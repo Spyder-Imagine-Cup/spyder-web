@@ -1,51 +1,17 @@
-import { NextRequest, NextResponse } from 'next/server';
-import bcrypt from 'bcryptjs';
-import connectDB from '@/lib/mongodb';
-import User from '@/lib/models/User';
+import { NextRequest, NextResponse } from "next/server";
+import { AUTH_ERROR, authDenied, isGoogleAuth, setSession } from "@/lib/auth";
+import { getRegisteredCompany } from "@/lib/company-data";
 
 export async function POST(request: NextRequest) {
+  if (isGoogleAuth()) return NextResponse.json({ error: "Use Continue with Google to sign in" }, { status: 403 });
   try {
-    const { email, password } = await request.json();
-
-    // Validate input
-    if (!email || !password) {
-      return NextResponse.json(
-        { error: 'Email and password are required' },
-        { status: 400 }
-      );
-    }
-
-    // Connect to database
-    await connectDB();
-
-    // Find user
-    const user = await User.findOne({ email: email.toLowerCase() });
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
-      );
-    }
-
-    // Verify password
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
-      );
-    }
-
-    return NextResponse.json({
-      message: 'Login successful',
-      userId: user._id.toString(),
-      onboardingCompleted: user.onboardingCompleted,
-    });
-  } catch (error) {
-    console.error('Login error:', error);
-    return NextResponse.json(
-      { error: 'Failed to sign in. Please try again.' },
-      { status: 500 }
-    );
+    const body = await request.json();
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Enter a valid email address" }, { status: 400 });
+    const company = await getRegisteredCompany(email);
+    if (!company) return authDenied(AUTH_ERROR);
+    return setSession(NextResponse.json({ userId: email, onboardingCompleted: true, email, companyId: company.id, companyName: company.company.name }), email);
+  } catch {
+    return NextResponse.json({ error: "Unable to sign in. Please try again." }, { status: 400 });
   }
 }
