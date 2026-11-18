@@ -1,6 +1,6 @@
 "use client";
 
-import { OrgProfile } from "../profile-data";
+import { OrgProfile } from "./data/profile-data";
 import { TrendingUp, ShieldCheck, Zap, Lock } from "lucide-react";
 
 interface SecurityScorecardProps {

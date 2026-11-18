@@ -1,14 +1,17 @@
 "use client";
 
+import { useCompany } from "@/components/CompanyProvider";
+
 import { useState } from "react";
 import ThreatMeter from "../../../components/ThreatMeter";
 import CVECards from "../../../components/CVECards";
 import AlertConfigurationPanel from "../../../components/AlertConfigurationPanel";
-import { sampleCVEData, sampleThreatStats } from "../../../components/data/vulnerabilities-data";
+
 import { ShieldCheck, Calendar, Bell, Search, Loader2, Sparkles } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 
 export default function VulnerabilitiesPage() {
+  const { cves: sampleCVEData, threatStats: sampleThreatStats } = useCompany().data.vulnerabilities;
   const [isAlertPanelOpen, setIsAlertPanelOpen] = useState(false);
   const [dateFilter, setDateFilter] = useState<'all' | '30d'>('all');
   
@@ -29,7 +32,9 @@ export default function VulnerabilitiesPage() {
         body: JSON.stringify({ query: cveQuery }),
       });
       const data = await res.json();
-      setAiResponse(data.source === 'ai' ? data.data : `[Database] Found ${data.data?.cves?.length || 0} matching CVEs`);
+      if (res.status === 401) { window.location.reload(); return; }
+      if (!res.ok) throw new Error(data.error);
+      setAiResponse(data.source === 'ai' ? data.data : `[Company data] Found ${data.data?.cves?.length || 0} matching CVEs`);
     } catch (error) {
       setAiResponse('Search failed. Please try again.');
     } finally {

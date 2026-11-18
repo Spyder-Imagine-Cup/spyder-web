@@ -1,75 +1,26 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { sendAgentMessage, isAzureConfigured, AgentType } from '@/lib/azure-ai';
-
-interface AgentRequest {
-  message: string;
-  agentType: AgentType;
-  context?: Record<string, unknown>;
-}
+import { setTimeout } from "node:timers/promises";
+import { randomInt } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { authDenied, getCompanyAccess } from "@/lib/auth";
+import { buildDemoReply, NETWORK_ERROR } from "@/lib/demo-chat";
 
 export async function POST(request: NextRequest) {
+  const access = await getCompanyAccess();
+  if (!access) return authDenied();
+  let message: unknown;
+  try { ({ message } = await request.json()); }
+  catch { return NextResponse.json({ error: "Invalid message" }, { status: 400 }); }
+  if (typeof message !== "string" || !message.trim() || message.length > 2000) return NextResponse.json({ error: "Enter a message between 1 and 2000 characters" }, { status: 400 });
   try {
-    // Check if Azure is configured
-    if (!isAzureConfigured()) {
-      return NextResponse.json(
-        { 
-          error: 'Azure AI is not configured. Please set AZURE_AIPROJECT_ENDPOINT and AZURE_AGENT_NAME in .env.local',
-          configured: false 
-        },
-        { status: 503 }
-      );
-    }
-
-    const body: AgentRequest = await request.json();
-    const { message, agentType, context } = body;
-
-    // Validate input
-    if (!message) {
-      return NextResponse.json(
-        { error: 'Message is required' },
-        { status: 400 }
-      );
-    }
-
-    if (!agentType || !['threat-hunter', 'cve-analyst', 'code-auditor'].includes(agentType)) {
-      return NextResponse.json(
-        { error: 'Valid agentType is required: threat-hunter, cve-analyst, or code-auditor' },
-        { status: 400 }
-      );
-    }
-
-    // Add context to message if provided
-    let enrichedMessage = message;
-    if (context && Object.keys(context).length > 0) {
-      enrichedMessage = `${message}\n\nAdditional context: ${JSON.stringify(context)}`;
-    }
-
-    // Call the Azure AI agent
-    const response = await sendAgentMessage(enrichedMessage, agentType);
-
-    if (!response.success) {
-      return NextResponse.json(
-        { 
-          error: response.error || 'Agent request failed',
-          success: false 
-        },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: response.message,
-      agentType,
-    });
-  } catch (error) {
-    console.error('Agent API error:', error);
-    
-    const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred';
-    
-    return NextResponse.json(
-      { error: errorMessage, success: false },
-      { status: 500 }
-    );
+    // 2 seconds + a random 0–2000 milliseconds, including unmatched prompts.
+    await setTimeout(2000 + randomInt(0, 2001), undefined, { signal: request.signal });
+    // Revocation during the simulated request also denies access.
+    const current = await getCompanyAccess();
+    if (!current) return authDenied();
+    const sections = buildDemoReply(message, current.data);
+    if (!sections.length) return NextResponse.json({ error: NETWORK_ERROR }, { status: 503 });
+    return NextResponse.json({ success: true, source: "demo", companyName: current.session.companyName, sections }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: NETWORK_ERROR }, { status: 503 });
   }
 }

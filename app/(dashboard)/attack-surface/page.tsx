@@ -1,7 +1,9 @@
 "use client";
 
+import { useCompany } from "@/components/CompanyProvider";
+
 import { useState } from 'react';
-import { sampleASMData } from '../../../components/data/attack-surface-data';
+
 import AssetList from '@/components/AssetList';
 import AttackSurfaceGraph from '@/components/AttackSurfaceGraph';
 import AssetDetails from '@/components/AssetDetails';
@@ -9,6 +11,7 @@ import { Search, Info, LayoutTemplate, PanelLeftClose, PanelRightClose, PanelRig
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function AttackSurface() {
+  const sampleASMData = useCompany().data.attackSurface;
   // Default to api.company.com (sub-1)
   const initialNode = sampleASMData.subdomains.find(s => s.id === 'sub-1');
   const [selectedNodeId, setSelectedNodeId] = useState<string | undefined>('sub-1');
@@ -37,7 +40,9 @@ export default function AttackSurface() {
         body: JSON.stringify({ domain: targetDomain }),
       });
       const data = await res.json();
-      setAiResponse(data.source === 'ai' ? data.data : `[Database Fallback] ${JSON.stringify(data.data?.metadata || {})}`);
+      if (res.status === 401) { window.location.reload(); return; }
+      if (!res.ok) throw new Error(data.error);
+      setAiResponse(data.source === 'ai' ? data.data : `[Company data] ${JSON.stringify(data.data?.metadata || {})}`);
     } catch (error) {
       setAiResponse('Scan failed. Please try again.');
     } finally {

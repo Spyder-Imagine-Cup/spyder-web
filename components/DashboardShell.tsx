@@ -19,6 +19,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useCompany } from "@/components/CompanyProvider";
+import DummyChatbot from "@/components/chat/DummyChatbot";
 import SessionGuard from "@/components/auth/SessionGuard";
 
 const NavigationRail = () => {
@@ -156,6 +157,7 @@ export default function DashboardShell({
           {children}
       </div>
       </div>
+      <DummyChatbot />
     </div>
   );
 }

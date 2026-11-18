@@ -1,7 +1,9 @@
 "use client";
 
+import { useCompany } from "@/components/CompanyProvider";
+
 import { useState } from "react";
-import { evolutionScenarios } from "../../../components/data/firewall-data";
+
 import DecisionArena from "../../../components/DecisionArena";
 import IntelligenceStack from "../../../components/IntelligenceStack";
 import StaticPanel from "../../../components/StaticPanel";
@@ -11,6 +13,7 @@ import LearnedBehaviors from "../../../components/LearnedBehaviors";
 import { ShieldAlert, ShieldCheck, Activity } from "lucide-react";
 
 export default function FirewallPage() {
+  const evolutionScenarios = useCompany().data.firewall;
   const [stageIndex, setStageIndex] = useState(0);
   const currentStage = evolutionScenarios[stageIndex];
   const decisionMetrics = currentStage.decisionContext?.metrics;

@@ -1,25 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { CVE } from "./data/vulnerabilities-data";
 import { AlertCircle, CheckCircle2, ShieldAlert, Cpu, ChevronRight, X, Activity, Globe } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface CVECardsProps {
   cves: CVE[];
+  compact?: boolean;
 }
 
-export default function CVECards({ cves }: CVECardsProps) {
+export default function CVECards({ cves, compact = false }: CVECardsProps) {
+  const instanceId = useId();
   const [selectedCVE, setSelectedCVE] = useState<CVE | null>(null);
 
   return (
-    <div className="flex gap-6 h-full min-h-[500px]">
+    <div className={compact ? "flex flex-col gap-4" : "flex gap-6 h-full min-h-[500px]"}>
       {/* Grid of Cards */}
-      <div className={`flex-1 grid grid-cols-1 xl:grid-cols-2 gap-4 content-start transition-all duration-300 ${selectedCVE ? 'w-2/3' : 'w-full'}`}>
+      <div className={`flex-1 grid grid-cols-1 gap-4 ${compact ? '' : 'xl:grid-cols-2'} content-start transition-all duration-300 ${selectedCVE && !compact ? 'w-2/3' : 'w-full'}`}>
         {cves.map((cve) => (
           <motion.div
             key={cve.id}
-            layoutId={`card-${cve.id}`}
+            layoutId={`${instanceId}-card-${cve.id}`}
             onClick={() => setSelectedCVE(cve)}
             className={`cursor-pointer group relative bg-white dark:bg-slate-900/50 rounded-xl border p-5 transition-all hover:shadow-md ${
                 selectedCVE?.id === cve.id 
@@ -100,7 +102,7 @@ export default function CVECards({ cves }: CVECardsProps) {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
-                className="w-1/3 min-w-[350px] bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden flex flex-col shrink-0"
+                className={`${compact ? "w-full" : "w-1/3 min-w-[350px]"} bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden flex flex-col shrink-0`}
             >
                 {/* Header */}
                 <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-start bg-slate-50/50 dark:bg-slate-950/50">
@@ -178,13 +180,12 @@ function RiskBadge({ level, knownExploit }: { level: string, knownExploit: boole
         );
     }
 
-    const colors = {
+    const colors: Record<string, string> = {
         'Low': 'text-slate-600 border-slate-200 bg-slate-50',
         'Medium': 'text-yellow-700 border-yellow-200 bg-yellow-50',
         'High': 'text-orange-700 border-orange-200 bg-orange-50 ring-1 ring-orange-100', // Outlined orange
         'Critical': 'text-red-700 border-red-200 bg-red-50 ring-1 ring-red-100', // Outlined red
     };
-    // @ts-ignore
     const classes = colors[level] || colors['Low'];
     
     return (

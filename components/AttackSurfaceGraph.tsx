@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ASMData, GraphEdge } from '../data';
+import { ASMData, GraphEdge } from './data/attack-surface-data';
 import { useTheme } from 'next-themes';
 
 const ForceGraph2D = dynamic(() => import('react-force-graph-2d'), { ssr: false });

@@ -1,12 +1,15 @@
 "use client";
 
+import { useCompany } from "@/components/CompanyProvider";
+
 import { useState } from "react";
-import { securePolicy, vulnerablePolicy, exploitSteps } from "./data/audit-data";
+
 import PolicyDiffViewer from "./PolicyDiffViewer";
 import LiveExploitSimulation from "./LiveExploitSimulation";
 import ImpactFixControl from "./ImpactFixControl";
 
 export default function CorsCspDashboard() {
+  const { securePolicy, vulnerablePolicy, exploitSteps } = useCompany().data.audits;
   const [isFixed, setIsFixed] = useState(false);
 
   return (

@@ -1,11 +1,14 @@
 "use client";
 
-import { settingsData } from "../../../components/data/settings-data";
+import { useCompany } from "@/components/CompanyProvider";
+
+
 import AutonomyControl from "../../../components/AutonomyControl";
 import ThresholdSettings from "../../../components/ThresholdSettings";
 import IntegrationsGrid from "../../../components/IntegrationsGrid";
 
 export default function Settings() {
+  const settingsData = useCompany().data.settings;
   return (
     <div className="flex flex-col h-full w-full bg-slate-50 dark:bg-slate-950 font-[family-name:var(--font-sans)] overflow-hidden">
         {/* Main Workspace */}

@@ -1,12 +1,16 @@
 "use client";
 
+import { useCompany } from "@/components/CompanyProvider";
+
 import { useState } from "react";
-import { prScenarios, SecurityIssue } from "../../../components/data/code-security-data";
+
+import type { SecurityIssue } from "@/components/data/code-security-data";
 import FindingsList from "../../../components/FindingsList";
 import CodeContextPanel from "../../../components/CodeContextPanel";
 import { GitPullRequest, GitBranch, Github, CheckCircle2, XCircle, AlertCircle, Shield, Play, Loader2, ChevronDown, Sparkles, Radar } from "lucide-react";
 
 export default function CodeSecurityPage() {
+  const prScenarios = useCompany().data.codeSecurity;
   const [activeScenario, setActiveScenario] = useState(prScenarios[0]);
   const [selectedIssue, setSelectedIssue] = useState<SecurityIssue | null>(activeScenario.issues[0]);
   
@@ -33,7 +37,9 @@ export default function CodeSecurityPage() {
         body: JSON.stringify({ repoUrl: repoInput }),
       });
       const data = await res.json();
-      setAiResponse(data.source === 'ai' ? data.data : `[Database] Found ${data.data?.length || 0} scenarios`);
+      if (res.status === 401) { window.location.reload(); return; }
+      if (!res.ok) throw new Error(data.error);
+      setAiResponse(data.source === 'ai' ? data.data : `[Company data] Found ${data.data?.length || 0} scenarios`);
     } catch (error) {
       setAiResponse('Scan failed. Please try again.');
     } finally {

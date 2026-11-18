@@ -1,83 +1,19 @@
-import { NextRequest, NextResponse } from 'next/server';
-import connectDB from '@/lib/mongodb';
-import CodeSecurityData from '@/lib/models/CodeSecurityData';
-import { sendAgentMessage, isAzureConfigured } from '@/lib/azure-ai';
+import { NextRequest, NextResponse } from "next/server";
+import { authDenied, getCompanyAccess } from "@/lib/auth";
 
 export async function GET() {
-  try {
-    // Get data from MongoDB
-    await connectDB();
-    const sampleData = await CodeSecurityData.findOne({ dataType: 'code-security' }).sort({ createdAt: -1 });
-
-    if (sampleData) {
-      return NextResponse.json({
-        source: 'database',
-        data: sampleData.scenarios,
-      });
-    }
-
-    return NextResponse.json({
-      source: 'empty',
-      data: [],
-    });
-  } catch (error) {
-    console.error('Code security API error:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch code security data' },
-      { status: 500 }
-    );
-  }
+  const access = await getCompanyAccess();
+  if (!access) return authDenied();
+  return NextResponse.json({ source: "demo", data: access.data.codeSecurity }, { headers: { "Cache-Control": "no-store" } });
 }
 
-// POST endpoint for AI-powered repo scanning
 export async function POST(request: NextRequest) {
+  const access = await getCompanyAccess();
+  if (!access) return authDenied();
   try {
-    const { repoUrl, prNumber } = await request.json();
-
-    if (!repoUrl) {
-      return NextResponse.json(
-        { error: 'Repository URL is required' },
-        { status: 400 }
-      );
-    }
-
-    // Try AI first
-    if (isAzureConfigured()) {
-      try {
-        const prompt = prNumber
-          ? `Analyze GitHub repository ${repoUrl}, specifically PR #${prNumber}, for security vulnerabilities. Look for OWASP Top 10 issues, hardcoded secrets, and suspicious code patterns.`
-          : `Analyze GitHub repository ${repoUrl} for security vulnerabilities. Look for OWASP Top 10 issues, hardcoded secrets, and suspicious code patterns.`;
-
-        const aiResponse = await sendAgentMessage(prompt, 'code-auditor');
-
-        if (aiResponse.success) {
-          return NextResponse.json({
-            source: 'ai',
-            repoUrl,
-            prNumber,
-            data: aiResponse.message,
-          });
-        }
-      } catch (aiError) {
-        console.error('AI scan failed:', aiError);
-      }
-    }
-
-    // Fallback to database
-    await connectDB();
-    const sampleData = await CodeSecurityData.findOne({ dataType: 'code-security' });
-
-    return NextResponse.json({
-      source: 'database',
-      repoUrl,
-      message: 'AI unavailable, showing sample data',
-      data: sampleData?.scenarios || [],
-    });
-  } catch (error) {
-    console.error('Code security scan error:', error);
-    return NextResponse.json(
-      { error: 'Failed to scan repository' },
-      { status: 500 }
-    );
-  }
+    const body = await request.json();
+    if (typeof body.repoUrl !== "string" || !body.repoUrl.trim()) return NextResponse.json({ error: "Repository URL is required" }, { status: 400 });
+    const data = access.data.codeSecurity;
+    return NextResponse.json({ source: "demo", message: "Showing registered company data", data }, { headers: { "Cache-Control": "no-store" } });
+  } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
 }

@@ -1,11 +1,14 @@
 "use client";
 
-import { alerts } from "../../../components/data/notifications-data";
+import { useCompany } from "@/components/CompanyProvider";
+
+
 import AlertFeed from "../../../components/AlertFeed";
 import AlertStatsPanel from "../../../components/AlertStatsPanel";
 import { Bell } from "lucide-react";
 
 export default function Notifications() {
+  const alerts = useCompany().data.alerts;
   const criticalCount = alerts.filter(a => a.severity === 'critical' && a.status === 'active').length;
 
   return (

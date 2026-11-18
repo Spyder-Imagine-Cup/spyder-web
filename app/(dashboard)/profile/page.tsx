@@ -1,11 +1,14 @@
 "use client";
 
-import { orgProfile } from "../../../components/data/profile-data";
+import { useCompany } from "@/components/CompanyProvider";
+
+
 import OrgHeader from "../../../components/OrgHeader";
 import SecurityScorecard from "../../../components/SecurityScorecard";
 import AccountabilityLog from "../../../components/AccountabilityLog";
 
 export default function Profile() {
+  const orgProfile = useCompany().data.profile;
   return (
     <div className="flex flex-col h-full w-full bg-slate-50 dark:bg-slate-950 font-[family-name:var(--font-sans)] overflow-hidden">
         {/* Main Workspace */}

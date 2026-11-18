@@ -1,13 +1,8 @@
 "use client";
 
-import { 
-  aiState, 
-  attackSurface, 
-  codeRisk, 
-  humanRisk, 
-  systemHealth, 
-  threatFeed 
-} from "../../../components/data/home-data";
+import { useCompany } from "@/components/CompanyProvider";
+
+
 
 import AIFirewallWidget from "../../../components/AIFirewallWidget";
 import AttackSurfaceCard from "../../../components/AttackSurfaceCard";
@@ -18,6 +13,7 @@ import PolicyTimeline from "../../../components/PolicyTimeline";
 import ThreatFeed from "../../../components/ThreatFeed";
 
 export default function Home() {
+  const { aiState, attackSurface, codeRisk, humanRisk, systemHealth, threatFeed } = useCompany().data.home;
   return (
     <div className="flex-1 p-6 flex flex-col gap-6 bg-slate-100 dark:bg-black/20 overflow-hidden h-full">
       {/* Top: Global Health Strip */}

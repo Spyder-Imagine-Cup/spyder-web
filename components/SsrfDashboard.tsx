@@ -1,12 +1,15 @@
 "use client";
 
+import { useCompany } from "@/components/CompanyProvider";
+
 import { useState } from "react";
-import { discoveredEndpoints, aiSuggestions } from "./data/audit-data";
+
 import DiscoveredEndpoints from "./DiscoveredEndpoints";
 import RequestInspector from "./RequestInspector";
 import AICopilot from "./AICopilot";
 
 export default function SsrfDashboard() {
+  const { discoveredEndpoints, aiSuggestions } = useCompany().data.audits;
   const [selectedEndpointId, setSelectedEndpointId] = useState<string | null>(null);
   const [currentUrl, setCurrentUrl] = useState("");
   const [response, setResponse] = useState<string | null>(null);
