@@ -1,3 +1,5 @@
+> **Demo authentication and chatbot:** See [setup and configuration](docs/demo-auth-and-chat.md). The current dashboard uses numbered local company JSON datasets and email allowlisting; MongoDB/Azure setup below is for the original integration code. Demo sign-in works with `agarwallakshya94@gmail.com`. Optional Google credentials are listed in `.env.example`.
+
 # Spyder 🕷️
 
 > **Advanced AI-Powered Security Operations Platform built on Microsoft Azure**

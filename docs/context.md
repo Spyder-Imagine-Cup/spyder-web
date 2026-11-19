@@ -137,7 +137,7 @@ spyder/
    ```
 
 4. **Open in browser**:
-   Navigate to `http://localhost:3000`
+   Open the application URL printed by the development server.
 
 ### Building for Production
 
